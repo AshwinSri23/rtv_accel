@@ -132,3 +132,34 @@ All 30 layers, 3 positions, same settings (`bench/data/gemma_moe_metrics_30layer
 Over the 3 steps: 420.9 s vs 20.9 s = 20.1x less compile time (about 33x per step on later steps, 11x on the cold step).
 The saving grows with layer count (7.7x at 6 layers over 4 steps) because the cold cost is paid once per layer type.
 Positions 0-2 only, so the context is very short; longer contexts make the attention programs cost more cycles.
+
+## Mixture of experts: bytes moved per token (`bench/gemma_moe_traffic.py`)
+
+Counted from the compiled instruction streams of the real Gemma-4-26B-A4B (bytes every LOAD_TILE / STORE_TILE asks the DMA
+engine to move; nothing timed). A load counts as a weight load if its DRAM address is in the weight region. Position 0,
+one-row activation loads. Raw numbers: `bench/data/gemma_moe_traffic.json`.
+
+| program | weight loads | other loads | stores |
+|---|---|---|---|
+| A, sliding layer | 32.8 MB | 41.4 MB | 14.4 MB |
+| A, full-attention layer | 41.8 MB | 47.8 MB | 15.9 MB |
+| B, 8 experts + norms | 29.7 MB | 57.8 MB | 26.0 MB |
+
+Per decoded token over the 30 layers (25 sliding + 5 full-attention):
+
+| quantity | bytes |
+|---|---|
+| weights read, 8 of 128 experts per layer (what the chip does) | 1.92 GB |
+| - expert weights (8 x 30 layers) | 0.89 GB |
+| - attention + dense MLP weights | 1.03 GB |
+| other loads (activations, KV cache, constants) | 3.01 GB |
+| stores | 1.22 GB |
+| weights if every layer read all 128 experts | 15.30 GB |
+
+- One expert is 3.72 MB. The model holds 15.3 GB of weights in total, so a token touches 12.6% of them: **8.0x less
+  weight traffic than a dense model of the same size** would need. This is arithmetic on counted bytes (128/8 on the expert
+  part), not a run with all 128 experts.
+- Weights are only 31% of all bytes moved per token; activation, KV and constant traffic is the rest, which is why the
+  one-row activation fix mattered.
+- These match the table in ARCHITECTURE.md (same counting method), reproduced by a committed script.
+- Bytes, not time: it says nothing about how long the DMA takes, and the MoE saving here is on weight reads only.
