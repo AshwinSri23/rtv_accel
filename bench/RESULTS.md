@@ -92,3 +92,31 @@ Limits: 48 tokens of one text, so the percentages are rough. Perplexity is print
 signal at this size (the FP32 baseline is 7,122 and the noisier variants happen to score lower, which is noise). Attention
 internals and the values inside the experts are not separately rounded. No per-channel or per-block FP8 scaling was tried,
 which would very likely do better.
+
+## Gemma-4-26B-A4B decode step: cycles and compile time (`bench/gemma_moe_metrics.py`)
+
+Real Q4_0 GGUF, first 6 layers (5 sliding-window + 1 full-attention), 4 decode positions, batch 1. Raw data:
+`bench/data/gemma_moe_metrics.json`. Cycles are the simulator's own timing model (not wall-clock, not silicon).
+
+| program | serial cycles | overlapped (db) cycles | prefetch gain |
+|---|---|---|---|
+| A, sliding layer (attention + dense MLP + router) | 127,819,952 | 61,690,328 | 2.07x |
+| A, full-attention layer | 160,962,920 | 76,939,512 | 2.09x |
+| B, 8 chosen experts + norms (every layer) | 124,447,600 | 63,551,920 | 1.96x |
+
+- Over the 6 layers the whole step is 1.55 B serial vs 0.77 B overlapped cycles = **2.02x from prefetching**. The
+  attention side and the experts are each about half of the cycles.
+- Extrapolating the per-layer-type means to all 30 layers (an estimate, not a run): ~3.8 B overlapped cycles per token.
+- Do not read that as speed. The model charges a full 16x16 tile per matmul step even when only one row is live
+  (decode, batch 1), so most compute cycles are padding; the figure is for comparing programs, not for a tokens/s claim.
+
+Compile time per decode step, host wall-clock on this machine, single-threaded (`RTV_COMPILE_WORKERS=0`):
+
+| mode | step 0 (cold) | later steps (mean) |
+|---|---|---|
+| every program compiled for real (`RTV_NO_GEMMA_RELOC=1`) | 30.7 s | 28.1 s |
+| with program reuse (default) | 9.6 s | 1.8 s |
+
+Over these 4 steps: 115.0 s vs 15.0 s = 7.7x less compile time (about 15x per step once warm, 3.2x on the cold step).
+The ratio grows with more positions because the cold cost is paid once. Simulated cycles are identical in both modes.
+6 layers only: with 30 layers more programs are reused, so the saving is larger, but that is not measured here.
