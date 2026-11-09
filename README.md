@@ -165,6 +165,14 @@ Qwen3-0.6B (it needs the checkpoint downloaded; very slow for all 28 layers).
 ahead (`RTV_COMPILE_WORKERS`). By default the number is chosen from the free memory (1 for the full model on a 31 GB
 machine, up to 3 for small models); set `RTV_COMPILE_WORKERS=0` to turn them off if memory is tight.
 
+**Try it in a container, no setup.** `docker build -t rtv-accel . && docker run --rm rtv-accel` builds the simulator
+and runs the small random Gemma-4 (checked against the saved Hugging Face reference, no download), then a quick cycle
+sweep. The tiny model produces random text; the real 26B model needs the GGUF file as above.
+
+**Benchmarks.** `bench/matmul_sweep.py` (prefetch depth, memory bandwidth and latency, and batch size on one real
+Gemma expert matmul) and `bench/precision_study.py` (what BF16, FP16 and FP8 activations would do to the real model).
+Results and their limits are in `bench/RESULTS.md`. All numbers are simulator cycles or an emulation, not silicon.
+
 ## What has been verified, and what has not
 
 **Verified**

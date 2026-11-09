@@ -1,0 +1,7 @@
+build/
+.venv-tvm/
+.git/
+__pycache__/
+*.pyc
+*.o
+.claude/

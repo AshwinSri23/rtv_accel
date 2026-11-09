@@ -1,0 +1,94 @@
+# Benchmark results
+
+Everything here is **simulator cycles** from `rtv_sim`'s own timing model (`src/simulator.cpp`): one shared DMA engine,
+a fixed DRAM latency, and a matrix-multiply charged `dim_m x dim_n` cycles per instruction. It is not wall-clock time,
+not energy, and not silicon. Reproduce with `.venv-tvm/bin/python bench/matmul_sweep.py` (about 3 seconds; `--quick`
+runs one configuration). Measured 2026-11-08 on the default `toolchain/hal_config.json` unless a column says otherwise.
+
+The matrix is one Gemma-4-26B-A4B expert projection (K=2816, N=704, 4-bit weights with group-32 scales, FP32
+activations, 7,744 output-tile steps), emitted by the same compiler path the real model uses.
+
+## A. Prefetch depth x bandwidth x latency  (one expert GEMM, K=2816 N=704, batch 1, INT4W)
+
+Cycles (db = overlapped). 'x vs depth 1' is the gain from prefetching deeper.
+
+| bytes/cycle | DRAM latency | depth 1 | depth 2 | depth 3 | depth 4 | best / depth 1 |
+|---|---|---|---|---|---|---|
+| 1 | 30 | 2,146,044 | 2,146,044 | 2,032,228 | 2,033,252 | 1.06x |
+| 1 | 120 | 2,494,704 | 2,494,704 | 2,036,368 | 2,037,392 | 1.23x |
+| 1 | 480 | 3,889,344 | 3,889,344 | 2,545,664 | 2,053,952 | 1.89x |
+| 4 | 30 | 1,995,684 | 1,995,684 | 1,995,940 | 1,996,196 | 1.00x |
+| 4 | 120 | 1,999,824 | 1,999,824 | 2,000,080 | 2,000,336 | 1.00x |
+| 4 | 480 | 3,118,848 | 3,118,848 | 2,078,576 | 2,016,896 | 1.55x |
+| 16 | 30 | 1,986,804 | 1,986,804 | 1,986,868 | 1,986,932 | 1.00x |
+| 16 | 120 | 1,990,944 | 1,990,944 | 1,991,008 | 1,991,072 | 1.00x |
+| 16 | 480 | 2,926,224 | 2,926,224 | 2,007,568 | 2,007,632 | 1.46x |
+| 64 | 30 | 1,984,584 | 1,984,584 | 1,984,600 | 1,984,616 | 1.00x |
+| 64 | 120 | 1,988,724 | 1,988,724 | 1,988,740 | 1,988,756 | 1.00x |
+| 64 | 480 | 2,884,088 | 2,884,088 | 2,005,300 | 2,005,316 | 1.44x |
+
+## B. Batch size (rows sharing one load of the weights)  [16 B/cycle, 120-cycle latency, depth 3]
+
+| live rows (tokens) | db cycles | cycles per token | per-token cost vs batch 1 |
+|---|---|---|---|
+| 1 | 1,991,008 | 1,991,008 | 1.00x |
+| 2 | 1,991,012 | 995,506 | 0.50x |
+| 4 | 1,991,020 | 497,755 | 0.25x |
+| 8 | 1,991,036 | 248,880 | 0.13x |
+| 16 | 1,990,756 | 124,422 | 0.06x |
+
+## How to read these
+
+**A. Prefetch depth.**
+- With 4-bit weights each step moves only about 160 bytes but the model charges 256 cycles to multiply it, so at 4 B/cycle
+  and above the matmul is **compute-bound in this model**: about 1.99 M cycles whatever the bandwidth or depth.
+- Depth matters when DRAM latency is long. At 480 cycles, depth 1-2 costs 1.4x-1.9x more than depth 3-4, and depth 3 hides
+  most of it. At 1 byte/cycle the DMA starts to limit as well (2-25% over the compute floor), and depth 4 helps most.
+- This matches the earlier FP32 finding in `TODO.md` 5.5 (depth only helps when memory latency exceeds compute time), now
+  on the 4-bit path.
+
+**B. Batch size.**
+- The cycle count is nearly flat from 1 to 16 live rows because the array is charged for a full 16-row tile whether or not
+  the rows hold real data. At batch 1 (decode), 15 of 16 rows are padding. Cost per token falls 16x at 16 rows.
+- This is the economics behind verifying several drafted tokens at once.
+
+## Limits of these numbers
+
+- One matmul, not a whole layer or token. Attention, norms and the router are not included.
+- The batch result does **not** carry over to the expert layers as they are: each token chooses its own experts, so
+  tokens do not share expert weights (see `TODO.md`: batched Gemma prefill was not done for this reason). It applies to
+  the dense parts and to any case where the rows use the same weights.
+- The compute charge is a modelling choice. A real array would have its own utilisation and clock.
+- Weights are random 4-bit values: cycle counts do not depend on the data, and no accuracy is measured here.
+
+# Reduced-precision activations on the real Gemma-4-26B-A4B (what-if study)
+
+`bench/precision_study.py`, about 3 minutes, needs the Q4_0 GGUF, PyTorch and about 17 GB of RAM. Raw numbers:
+`bench/data/precision_study.json`. **This is an emulation, not a chip result:** the chip runs FP32 activations. Weights
+are the exact Q4_0 values, all maths is FP32, and only activation *values* are rounded to the narrower format and widened
+again. "inputs" rounds every matmul input; "storage" also rounds every tensor written back, including the residual
+stream. FP8 is e4m3 with one dynamic scale per tensor (amax / 448); accumulation stays FP32 (real FP8 hardware often
+accumulates in FP16). Text: 48 wikitext-2 tokens. Everything is compared with the FP32 stream.
+
+| Format | Level | Top-1 agrees | Top-5 overlap | KL vs FP32 | Router picks a different expert set |
+|---|---|---|---|---|---|
+| FP16 | inputs | 93.8% | 99.2% | 0.0045 | 15 / 1,440 (1.0%) |
+| FP16 | storage | 93.8% | 97.5% | 0.0106 | 40 / 1,440 (2.8%) |
+| BF16 | inputs | 91.7% | 97.1% | 0.0143 | 84 / 1,440 (5.8%) |
+| BF16 | storage | 89.6% | 92.9% | 0.0305 | 209 / 1,440 (14.5%) |
+| FP8 e4m3 | inputs | 87.5% | 88.7% | 0.0572 | 395 / 1,440 (27.4%) |
+| FP8 e4m3 | storage | 68.8% | 71.2% | 0.3376 | 952 / 1,440 (66.1%) |
+
+(1,440 router decisions = 30 layers x 48 positions.)
+
+- FP16 stays closest; BF16 is several times further away; FP8 with a single per-tensor scale is clearly too coarse here.
+- Rounding everything that is stored is worse than rounding only matmul inputs, for every format.
+- Expert routing is the most sensitive part: the chosen set of 8 changes in 14.5% of decisions under BF16 storage and
+  in two thirds under FP8 storage. A reduced-precision design would likely keep the router, or the activations that feed
+  it, in higher precision (not tested here).
+- The largest single-logit change is 4.5-5.8 in every format except FP8 storage (13.1).
+
+Limits: 48 tokens of one text, so the percentages are rough. Perplexity is printed in the JSON but is **not** a quality
+signal at this size (the FP32 baseline is 7,122 and the noisier variants happen to score lower, which is noise). Attention
+internals and the values inside the experts are not separately rounded. No per-channel or per-block FP8 scaling was tried,
+which would very likely do better.
