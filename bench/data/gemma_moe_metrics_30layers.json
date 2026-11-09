@@ -1,0 +1,2706 @@
+{
+ "full_compile": {
+  "layer_types": [
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention"
+  ],
+  "all_layer_types": [
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention"
+  ],
+  "steps": [
+   {
+    "pos": 0,
+    "wall_s": 144.993230342865,
+    "sim_side_s": 2.8277831077575684,
+    "compile_s": 142.16544723510742,
+    "programs": [
+     {
+      "layer": 0,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 0,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 1,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 1,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 2,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 2,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 3,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 3,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 4,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 4,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 5,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 5,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 6,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 6,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 7,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 7,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 8,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 8,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 9,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 9,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 10,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 10,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 11,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 11,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 12,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 12,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 13,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 13,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 14,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 14,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 15,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 15,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 16,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 16,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 17,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 17,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 18,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 18,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 19,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 19,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 20,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 20,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 21,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 21,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 22,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 22,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 23,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 23,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 24,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 24,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 25,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 25,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 26,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 26,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 27,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 27,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 28,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 28,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 29,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 29,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     }
+    ]
+   },
+   {
+    "pos": 1,
+    "wall_s": 142.1272943019867,
+    "sim_side_s": 2.705336809158325,
+    "compile_s": 139.42195749282837,
+    "programs": [
+     {
+      "layer": 0,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 0,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 1,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 1,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 2,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 2,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 3,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 3,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 4,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 4,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 5,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 5,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 6,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 6,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 7,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 7,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 8,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 8,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 9,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 9,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 10,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 10,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 11,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 11,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 12,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 12,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 13,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 13,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 14,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 14,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 15,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 15,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 16,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 16,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 17,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 17,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 18,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 18,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 19,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 19,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 20,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 20,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 21,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 21,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 22,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 22,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 23,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 23,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 24,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 24,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 25,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 25,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 26,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 26,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 27,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 27,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 28,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 28,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 29,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 29,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     }
+    ]
+   },
+   {
+    "pos": 2,
+    "wall_s": 142.1228802204132,
+    "sim_side_s": 2.7715365886688232,
+    "compile_s": 139.35134363174438,
+    "programs": [
+     {
+      "layer": 0,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 0,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 1,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 1,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 2,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 2,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 3,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 3,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 4,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 4,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 5,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 5,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 6,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 6,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 7,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 7,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 8,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 8,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 9,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 9,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 10,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 10,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 11,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 11,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 12,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 12,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 13,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 13,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 14,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 14,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 15,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 15,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 16,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 16,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 17,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 17,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 18,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 18,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 19,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 19,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 20,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 20,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 21,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 21,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 22,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 22,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 23,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 23,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 24,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 24,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 25,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 25,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 26,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 26,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 27,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 27,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 28,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 28,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 29,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 29,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     }
+    ]
+   }
+  ]
+ },
+ "reuse": {
+  "layer_types": [
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention"
+  ],
+  "all_layer_types": [
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "sliding_attention",
+   "full_attention"
+  ],
+  "steps": [
+   {
+    "pos": 0,
+    "wall_s": 15.362725496292114,
+    "sim_side_s": 2.8137714862823486,
+    "compile_s": 12.548954010009766,
+    "programs": [
+     {
+      "layer": 0,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 0,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 1,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 1,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 2,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 2,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 3,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 3,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 4,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 4,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 5,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 5,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 6,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 6,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 7,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 7,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 8,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 8,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 9,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 9,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 10,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 10,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 11,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 11,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 12,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 12,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 13,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 13,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 14,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 14,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 15,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 15,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 16,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 16,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 17,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 17,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 18,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 18,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 19,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 19,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 20,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 20,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 21,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 21,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 22,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 22,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 23,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 23,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 24,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 24,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 25,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 25,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 26,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 26,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 27,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 27,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 28,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 28,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 29,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 29,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     }
+    ]
+   },
+   {
+    "pos": 1,
+    "wall_s": 9.136201858520508,
+    "sim_side_s": 2.722613573074341,
+    "compile_s": 6.413588285446167,
+    "programs": [
+     {
+      "layer": 0,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 0,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 1,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 1,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 2,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 2,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 3,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 3,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 4,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 4,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 5,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 5,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 6,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 6,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 7,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 7,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 8,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 8,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 9,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 9,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 10,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 10,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 11,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 11,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 12,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 12,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 13,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 13,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 14,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 14,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 15,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 15,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 16,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 16,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 17,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 17,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 18,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 18,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 19,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 19,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 20,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 20,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 21,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 21,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 22,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 22,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 23,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 23,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 24,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 24,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 25,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 25,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 26,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 26,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 27,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 27,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 28,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 28,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 29,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 29,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     }
+    ]
+   },
+   {
+    "pos": 2,
+    "wall_s": 4.629732608795166,
+    "sim_side_s": 2.6980061531066895,
+    "compile_s": 1.9317264556884766,
+    "programs": [
+     {
+      "layer": 0,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 0,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 1,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 1,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 2,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 2,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 3,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 3,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 4,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 4,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 5,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 5,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 6,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 6,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 7,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 7,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 8,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 8,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 9,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 9,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 10,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 10,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 11,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 11,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 12,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 12,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 13,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 13,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 14,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 14,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 15,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 15,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 16,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 16,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 17,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 17,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 18,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 18,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 19,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 19,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 20,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 20,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 21,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 21,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 22,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 22,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 23,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 23,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 24,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 24,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 25,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 25,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 26,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 26,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 27,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 27,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 28,
+      "kind": "A",
+      "instrs": 1312612,
+      "serial": 127819952,
+      "db": 61690328
+     },
+     {
+      "layer": 28,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     },
+     {
+      "layer": 29,
+      "kind": "A",
+      "instrs": 1658162,
+      "serial": 160962920,
+      "db": 76939512
+     },
+     {
+      "layer": 29,
+      "kind": "B",
+      "instrs": 1252298,
+      "serial": 124447600,
+      "db": 63551920
+     }
+    ]
+   }
+  ]
+ }
+}

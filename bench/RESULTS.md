@@ -106,7 +106,8 @@ Real Q4_0 GGUF, first 6 layers (5 sliding-window + 1 full-attention), 4 decode p
 
 - Over the 6 layers the whole step is 1.55 B serial vs 0.77 B overlapped cycles = **2.02x from prefetching**. The
   attention side and the experts are each about half of the cycles.
-- Extrapolating the per-layer-type means to all 30 layers (an estimate, not a run): ~3.8 B overlapped cycles per token.
+- All 30 layers were also run (below): 3,833,513,360 overlapped cycles per token (serial 7,733,741,400, gain 2.02x), exactly
+  what extrapolating the 6-layer per-type means predicted, so the extrapolation holds in this model.
 - Do not read that as speed. The model charges a full 16x16 tile per matmul step even when only one row is live
   (decode, batch 1), so most compute cycles are padding; the figure is for comparing programs, not for a tokens/s claim.
 
@@ -120,3 +121,14 @@ Compile time per decode step, host wall-clock on this machine, single-threaded (
 Over these 4 steps: 115.0 s vs 15.0 s = 7.7x less compile time (about 15x per step once warm, 3.2x on the cold step).
 The ratio grows with more positions because the cold cost is paid once. Simulated cycles are identical in both modes.
 6 layers only: with 30 layers more programs are reused, so the saving is larger, but that is not measured here.
+
+All 30 layers, 3 positions, same settings (`bench/data/gemma_moe_metrics_30layers.json`):
+
+| mode | step 0 (cold) | later steps (mean) |
+|---|---|---|
+| every program compiled for real | 142.2 s | 139.4 s |
+| with program reuse (default) | 12.5 s | 4.2 s |
+
+Over the 3 steps: 420.9 s vs 20.9 s = 20.1x less compile time (about 33x per step on later steps, 11x on the cold step).
+The saving grows with layer count (7.7x at 6 layers over 4 steps) because the cold cost is paid once per layer type.
+Positions 0-2 only, so the context is very short; longer contexts make the attention programs cost more cycles.
