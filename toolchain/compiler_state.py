@@ -21,9 +21,22 @@ along with the rest of it rather than carried forward as a second copy).
 """
 
 import json
+import os
 from dataclasses import dataclass
 
 from rtv_isa import DType, SRAMMap, Opcode, ActivationMode, encode
+
+# The chip config this process compiles for. The array size is baked into the TVM tensor intrinsics when
+# rtv_tvm/intrin.py is imported, so one process compiles for one chip: set RTV_HAL to another config file before
+# starting Python to retarget the whole toolchain (it then also replaces the path callers hand to NPUCompiler).
+HAL_PATH = os.environ.get("RTV_HAL") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "hal_config.json")
+with open(HAL_PATH) as _f:
+    TILE = int(json.load(_f).get("pe_array_dim", 16))    # PE array is TILE x TILE; every tile-size constant derives from this
+# One FP32 tile must fit an SRAM slot. The slot map (rtv_isa.SRAMMap, mirrored by the simulator) is sized for 16x16.
+if TILE < 1 or TILE * TILE * 4 > SRAMMap.WIDE_SLOT_BYTES:
+    raise ValueError(f"pe_array_dim={TILE} in {HAL_PATH}: a {TILE}x{TILE} FP32 tile is {TILE * TILE * 4} bytes, but the "
+                     f"SRAM map gives each tile {SRAMMap.WIDE_SLOT_BYTES} bytes (and SRAM addresses are 16-bit), so "
+                     f"arrays larger than 16x16 need a new memory map in the ISA and the simulator")
 
 # Backward-compatibility aliases: several call sites (ported over from
 # npu_compiler.py) still spell these NPUOpcodes/NPUActivations.
@@ -31,12 +44,12 @@ NPUOpcodes = Opcode
 NPUActivations = ActivationMode
 
 
-def _n_tiles(dim: int, tile: int = 16) -> int:
+def _n_tiles(dim: int, tile: int = TILE) -> int:
     """Number of tiles needed to cover dim elements (ceiling division)."""
     return -(-dim // tile)
 
 
-def _padded(dim: int, tile: int = 16) -> int:
+def _padded(dim: int, tile: int = TILE) -> int:
     """Next multiple of tile that covers dim (zero-padding bound)."""
     return _n_tiles(dim, tile) * tile
 
@@ -75,10 +88,13 @@ class NPUCompiler:
     orchestration, retired with it."""
 
     def __init__(self, hal_config_path: str) -> None:
-        with open(hal_config_path) as f:
+        with open(os.environ.get("RTV_HAL") or hal_config_path) as f:
             self.config = json.load(f)
 
         self.tile_dim: int = self.config.get("pe_array_dim", 16)
+        if self.tile_dim != TILE:
+            raise ValueError(f"{hal_config_path} has pe_array_dim={self.tile_dim} but this process was started for "
+                             f"{TILE} (from {HAL_PATH}); set RTV_HAL to that config before starting Python")
         self.sram_size: int = self.config.get("sram_size_bytes", 65536)
 
         self.dtype: int = DType.INT8

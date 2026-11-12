@@ -83,7 +83,7 @@ import checkpoint_loader
 from decode_step_cache import DecodeStepCache                       # noqa: E402
 
 ROOT = os.path.dirname(_HERE)
-M = 16
+M = tvm_backend.TILE          # rows per tile = pe_array_dim of the chip config
 
 
 def _find_checkpoint():

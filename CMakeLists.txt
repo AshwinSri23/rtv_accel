@@ -170,6 +170,7 @@ if(EXISTS ${RTV_TVM_PY})
         test_int4_weights_model  # whole model with INT4 group-scaled weights: numerics, relocation, footprint
         test_schedule_relocation # compile layers 0-1 for real, relocate the rest -- byte-identical + real sim check
         test_prefill_batching    # a real batch of causal prompt tokens processed in one call, seeding the KV-cache
+        test_retarget_8x8        # same compiler, 8x8 PE array (RTV_HAL=hal_config_8x8.json): expert matmul, tiny Gemma-4, MoE; 32x32 refused
     )
     foreach(RTV_TVM_TEST ${RTV_TVM_TESTS})
         add_test(NAME ${RTV_TVM_TEST}

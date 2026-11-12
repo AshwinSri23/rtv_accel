@@ -54,7 +54,7 @@ import tvm_fast_stack                                # noqa: E402
 if not os.environ.get("RTV_NO_FAST_STACK"):
     tvm_fast_stack.install()    # cheap TVMScript decorators; see tvm_fast_stack.py
 
-from compiler_state import NPUCompiler, DType, SRAMMap, _padded, _align   # noqa: E402
+from compiler_state import NPUCompiler, DType, SRAMMap, TILE, _padded, _align   # noqa: E402
 
 from rtv_tvm import patterns, schedule, codegen, intrin
 from rtv_isa import DType, Opcode, ActivationMode, encode, decode, to_bytes
@@ -3615,7 +3615,7 @@ def _layer_role_addrs(lw, x_addr, out_addr, hidden, inter, n_heads, n_kv_heads,
     relocating between a layer that has them and one that doesn't
     isn't meaningful anyway, since the two layers wouldn't actually be
     structurally identical."""
-    M, w = 16, DType.BYTES[DType.FP32]
+    M, w = TILE, DType.BYTES[DType.FP32]
     q_dim, kv_dim = n_heads * head_dim, n_kv_heads * head_dim
 
     def _wsz(K, N):

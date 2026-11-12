@@ -53,7 +53,7 @@ ROOT = os.path.dirname(os.path.dirname(_HERE))
 SIM = os.path.join(ROOT, "build", "rtv_sim")
 HAL = os.path.join(ROOT, "toolchain", "hal_config.json")
 
-M = 16
+M = tvm_backend.TILE                 # rows per tile: pe_array_dim of the chip config (16 by default)
 SKIP = "SKIP"
 
 

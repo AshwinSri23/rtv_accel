@@ -43,7 +43,7 @@ import tvm_backend                                       # noqa: E402
 from generate import _SimSession, _SESSION_HEADROOM      # noqa: E402
 from decode_step_cache import DecodeStepCache            # noqa: E402
 
-M = 16
+M = tvm_backend.TILE          # rows per tile = pe_array_dim of the chip config
 
 
 def _t(m, n):

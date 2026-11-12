@@ -15,10 +15,15 @@ scheduling need `s_tir=True`. No published tutorial matches; the installed
 sources under site-packages/tvm/ are the reference.
 """
 
+import os
+import sys
+
 from tvm import s_tir
 from tvm.script import tirx as T
 
-TILE = 16
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from compiler_state import TILE          # noqa: E402  (pe_array_dim of the chip config; 16 by default)
+
 NAME = "rtv.gemm_16x16"
 ADD_NAME = "rtv.add_16x16"
 MUL_NAME = "rtv.mul_16x16"

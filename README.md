@@ -173,6 +173,10 @@ sweep. The tiny model produces random text; the real 26B model needs the GGUF fi
 Gemma expert matmul) and `bench/precision_study.py` (what BF16, FP16 and FP8 activations would do to the real model).
 Results and their limits are in `bench/RESULTS.md`. All numbers are simulator cycles or an emulation, not silicon.
 
+**Another array size.** The PE array size is one number in the chip config. `RTV_HAL=toolchain/hal_config_8x8.json`
+runs the same compiler for an 8x8 array (`toolchain/rtv_tvm/test_retarget_8x8.py`); sizes above 16x16 are refused
+because the SRAM map cannot hold their tiles.
+
 ## What has been verified, and what has not
 
 **Verified**

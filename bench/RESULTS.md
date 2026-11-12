@@ -163,3 +163,33 @@ Per decoded token over the 30 layers (25 sliding + 5 full-attention):
   one-row activation fix mattered.
 - These match the table in ARCHITECTURE.md (same counting method), reproduced by a committed script.
 - Bytes, not time: it says nothing about how long the DMA takes, and the MoE saving here is on weight reads only.
+
+## A second chip size: 8x8 instead of 16x16 (`toolchain/rtv_tvm/test_retarget_8x8.py`)
+
+The array size is one number in the chip config (`pe_array_dim`). `RTV_HAL=toolchain/hal_config_8x8.json` points the
+whole toolchain at an 8x8 config; no compiler source is edited between the two sizes.
+
+One INT4-weight matmul at the real Gemma-4-26B expert shape (1 x 2816 -> 704, group 32), run on the simulator and
+compared with numpy on the dequantised weights:
+
+| array | max error (values up to 25.5) | instructions | simulated cycles (overlapped) |
+|---|---|---|---|
+| 16x16 | 3.53e-05 | 46,514 | 1,991,008 |
+| 8x8 | 3.53e-05 | 170,462 | 1,994,726 |
+
+Under the 8x8 config the tiny random Gemma-4 still matches Hugging Face token for token (7/7 checks), and the chat
+session, GGUF quant types, MoE routing (host-segmented and on-device), INT4-weight whole models, schedule relocation,
+staging reuse and stream cache tests pass unchanged (12 test files, re-run by the test above on every CI run).
+
+- What it took: the size was written down in five places (two TVM-side constants, two model drivers, one relocation
+  helper). They now all read the chip config. Before that, an 8x8 config compiled without complaint for the matmul but
+  the model drivers still laid out 16-row buffers.
+- Whole suite under the 8x8 config: 31 of the 50 test files that run there pass. The other 19 write 16-row inputs into
+  their own shapes (attention unit tests, BYOC graph tests, prefill batching, weight-format unit tests) and have not
+  been ported, so they say nothing either way about the compiler at 8x8.
+- 32x32 does not work, and is now refused with an error instead of compiling to a program that returns wrong numbers.
+  A 32x32 FP32 tile is 4 KiB; the SRAM map gives a tile 1 KiB and SRAM addresses are 16 bits, so a larger array needs
+  a new memory map in the ISA and the simulator. That is a hardware change, not a compiler one.
+- The cycle counts are nearly equal because the simulator charges a matmul by output elements and decode uses one live
+  row; it does not price the array itself. This shows the compiler retargets, not that a 4x smaller array is as fast.
+- 3.7x more instructions at 8x8 (smaller tiles, and the ISA has no loop instruction).

@@ -36,7 +36,7 @@ from rtv_isa import (Opcode, ActivationMode, SRAMMap, DType,  # noqa: E402
 NPUOpcodes = Opcode
 NPUActivations = ActivationMode
 
-TILE = 16
+from compiler_state import TILE                          # noqa: E402  (pe_array_dim of the chip config)
 # SRAM slots for the three staged tiles. Fixed here rather than allocated:
 # the schedule stages exactly three buffers, and giving them stable homes
 # keeps this codegen readable. A general version would map TVM's

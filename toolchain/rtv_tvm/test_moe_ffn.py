@@ -39,7 +39,7 @@ from test_persistent_session import Session   # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(_HERE))
 HAL = os.path.join(ROOT, "toolchain", "hal_config.json")
-M = 16
+M = tvm_backend.TILE                 # rows per tile: pe_array_dim of the chip config (16 by default)
 X_ADDR, ROUTER_ADDR, EXPERT_BASE, STAGING = 0x1000, 0x8000, 0x20000, 0x400000
 
 
