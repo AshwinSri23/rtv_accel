@@ -1,5 +1,5 @@
 """
-intrin.py — the RTV-Accel hardware instruction, declared for TVM.
+intrin.py — the smol_NPU hardware instruction, declared for TVM.
 
 A tensor intrinsic is a pair of functions. `desc` says what one instruction
 COMPUTES, in ordinary loop form; `impl` says what the device DOES instead.

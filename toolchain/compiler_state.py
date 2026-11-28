@@ -1,10 +1,10 @@
 """
-compiler_state.py — shared device/compiler state for the RTV-Accel toolchain.
+compiler_state.py — shared device/compiler state for the smol_NPU toolchain.
 
 Extracted from npu_compiler.py when that file's ~3000 lines of INT8-era
 Pass 1/2 graph-ingestion and compile_* orchestration logic were retired
-(see TODO.md Phase 1.5, and rtv-accel-fp32-only-target in project memory
-for the FP32 pivot that made them moot). What's here is the part every
+(the move to
+FP32 made them moot). What's here is the part every
 caller — the TVM path (tvm_backend.py, rtv_tvm/*) and the surviving
 lower-level INT8 intrinsic tests (rtv_tvm/test_tvm_path.py) alike — always
 needed regardless of which dtype or which compiler front end is driving

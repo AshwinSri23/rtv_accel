@@ -29,8 +29,8 @@ name: CI
 # it's absent). The checkpoint-dependent tests (test_checkpoint_loader,
 # test_checkpoint_decode_loop) need a real ~1.5 GB Qwen3-0.6B download
 # and skip cleanly (exit 0, not a failure) when it's absent -- not
-# fetched here, same reasoning TESTING.md gives for why no fresh
-# checkout should be required to have it.
+# fetched here, since a fresh
+# checkout should not be required to have it.
 
 on:
   push:

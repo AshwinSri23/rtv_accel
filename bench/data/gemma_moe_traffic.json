@@ -4,18 +4,18 @@
  "programs": {
   "A_sliding_attention": {
    "weights": 32778240,
-   "other_loads": 41354240,
-   "stores": 14360576
+   "other_loads": 28175360,
+   "stores": 7517696
   },
   "B_experts": {
    "weights": 29736960,
-   "other_loads": 57763840,
-   "stores": 25952256
+   "other_loads": 22620160,
+   "stores": 7704576
   },
   "A_full_attention": {
    "weights": 41789440,
-   "other_loads": 47835136,
-   "stores": 15925248
+   "other_loads": 34656256,
+   "stores": 9082368
   }
  },
  "layers": 30,
@@ -27,8 +27,8 @@
  "expert_weights_per_token": 892108800,
  "nonexpert_weights_per_token": 1028403200,
  "token_weights": 1920512000,
- "token_other_loads": 3005946880,
- "token_stores": 1217208320,
+ "token_other_loads": 1556270080,
+ "token_stores": 464491520,
  "all_experts_per_token": 14273740800.0,
  "total_weight_bytes": 15302144000.0
 }

@@ -1,5 +1,5 @@
 """
-codegen.py — scheduled TIR to RTV-Accel instructions.
+codegen.py — scheduled TIR to smol_NPU instructions.
 
 This is the piece TVM cannot supply: no framework knows your encoding, your
 SRAM slots, or your dependency tokens. But note what it does NOT do -- it

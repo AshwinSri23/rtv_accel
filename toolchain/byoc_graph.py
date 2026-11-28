@@ -6,7 +6,7 @@ The production decoder emits instructions by calling hand-written `_emit_*`
 functions that know the model config. This module is the graph-driven
 alternative TODO Phase 5 calls for (arbitrary models cannot have an `_emit_*` per
 operator written ahead of time): take a Relax module, run TVM's BYOC partitioning
-with the RTV-Accel patterns (rtv_tvm/patterns.py), then walk the partitioned
+with the smol_NPU patterns (rtv_tvm/patterns.py), then walk the partitioned
 `main` in order, lowering every claimed composite with `tvm_backend.emit_composite`.
 
     mod = tvm_backend.partition(relax_module)
@@ -133,7 +133,7 @@ def emit_graph(compiler, mod, inputs, extern=None, fixed_outputs=None, batch_all
             tvm_backend.emit_composite(compiler, info, addrs)
         else:
             raise NotImplementedError(
-                f"emit_graph: operator {call.op} was not claimed by any RTV-Accel pattern and has "
+                f"emit_graph: operator {call.op} was not claimed by any smol_NPU pattern and has "
                 "no registered extern lowering")
         env[b.var] = out_addr[i]
         n_emitted += 1

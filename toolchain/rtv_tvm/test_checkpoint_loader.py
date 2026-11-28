@@ -25,7 +25,7 @@ values. (The one still-missing piece for a bit-for-bit match against
 Qwen3-0.6B's own published outputs is attending over a genuine multi-
 token context -- this reference still uses "one real cached key, this
 step's own" per the comment below, same as every other test in this
-directory; see TODO.md.)
+directory.)
 
 Real dimensions are slow: expect this file to take noticeably longer than
 anything else in this directory (~10-40s per case, dominated by TVM

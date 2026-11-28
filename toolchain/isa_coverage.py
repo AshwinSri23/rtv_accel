@@ -3,7 +3,7 @@
 
 Compiles the real-sized per-layer programs (Qwen3: one dense layer with INT4W g32 weights; Gemma: program A for a
 sliding and a full layer plus the expert program B, taken from a run of the real GGUF) and prints, per program, the
-instruction count by opcode and by operating mode. Feeds the ISA coverage section of ARCHITECTURE.md.
+instruction count by opcode and by operating mode.
 
     .venv-tvm/bin/python toolchain/isa_coverage.py [--gguf <gemma-4-26B_q4_0-it.gguf>] [--pos 20]
 """

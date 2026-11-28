@@ -1,5 +1,5 @@
 """
-schedule.py — reshaping a general matmul into RTV-Accel's instruction shape.
+schedule.py — reshaping a general matmul into smol_NPU's instruction shape.
 
 These are the decisions TVM does NOT make for you. It supplies `split`,
 `cache_read` and `tensorize` as primitives; choosing the 16x16 tile, deciding

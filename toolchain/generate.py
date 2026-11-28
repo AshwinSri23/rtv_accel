@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-generate.py — host-side "prompt in, tokens out" driver for the RTV-Accel
+generate.py — host-side "prompt in, tokens out" driver for the smol_NPU
 NPU: a real Qwen3 checkpoint (toolchain/checkpoint_loader.py), tokenized
 with a real BPE tokenizer (the `tokenizers` library reading the
 checkpoint's own tokenizer.json directly -- no torch, same reasoning
@@ -14,16 +14,16 @@ decode step at a time, each step a fresh rtv_sim invocation (the ISA has
 no control flow -- see codegen.py's own docstring: "each decode step is
 a fresh ... instruction program"), with only the first two layers
 actually recompiled and every later layer's instructions relocated
-instead. Both are described in full in TODO.md's entries for their
-respective functions; this file just wires them together.
+instead. This file just wires them
+together.
 
 This supersedes the INT8-era generate.py (retired 2026-09-09): that file
 drove NPUCompiler.compile_model()/compile_lm_head(), both removed with
-npu_compiler.py (see TODO.md's Phase 1). This is a full rewrite against
+npu_compiler.py. This is a full rewrite against
 the TVM path's current API -- checkpoint_loader.py,
 build_kvcache_model_dram_image, _emit_model_kvcache_fp32 -- not a port;
 nothing here is INT8/scale-plan aware because the project's target moved
-to native FP32 (see TODO.md's 2026-09-08 precision pivot).
+to native FP32 (2026-09-08).
 
 Two steps of the loop are host work BY NECESSITY, not by omission --
 the retired file's reasoning is still architecturally exact:
@@ -50,8 +50,8 @@ verifies.
 Real dimensions are still slow to schedule/codegen even with relocation
 (the first two layers of every decode step are still a real ~7.6s-ish
 TVM compile each at Qwen3-0.6B's full size; only layers 2+ are a cheap
-address patch -- see TODO.md's entry for _emit_model_kvcache_fp32_
-relocated for the measured, honest number: ~7x faster per step than
+address patch -- measured
+~7x faster per step than
 before relocation existed, not the "compile once" figure a naive
 estimate would suggest). Use --n-layers to truncate for a fast smoke
 test of the DRIVER LOOP itself; truncated output is not meaningful
@@ -199,8 +199,7 @@ def generate(model_dir, prompt, n_new_tokens, n_layers=None, sim=None, hal=None,
     # produces the first NEW token, and each subsequent generated token
     # gets fed back for one more forward pass -- P-1+n_new_tokens total
     # forward passes for n_new_tokens genuinely new tokens (see this
-    # function's module-level docstring... math spelled out in TODO.md's
-    # entry for this file).
+    # function's module-level docstring).
     total_steps = P - 1 + n_new_tokens
 
     comp0 = NPUCompiler(hal)
@@ -236,8 +235,7 @@ def generate(model_dir, prompt, n_new_tokens, n_layers=None, sim=None, hal=None,
     # Real prefill batching: the first min(P, M) prompt tokens are
     # genuinely distinct real rows, causally self-attended in ONE call
     # (tvm_backend._emit_model_kvcache_batched_fp32) instead of one
-    # separate decode step each -- see TODO.md's entry for this function
-    # for the full design (real per-row RMSNorm/q_norm/k_norm, a real
+    # separate decode step each (real per-row RMSNorm/q_norm/k_norm, a real
     # causal mask, writing straight into the KV-cache). A prompt longer
     # than M tokens still starts with one such batch for its first M
     # tokens; the remaining prompt tokens fall through to the ordinary

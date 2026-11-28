@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-tvm_backend.py — a TVM BYOC front end for the RTV-Accel ISA.
+tvm_backend.py — a TVM BYOC front end for the smol_NPU ISA.
 
 Why a front end at all. `npu_compiler.py` hand-writes every address, stride
 and tile bound, and roughly seven of this project's bugs came from exactly
@@ -131,7 +131,7 @@ def offloaded_matmuls(mod):
 
 
 def emit(shapes, compiler, addrs):
-    """Emit RTV-Accel instructions for each offloaded matmul, entirely via
+    """Emit smol_NPU instructions for each offloaded matmul, entirely via
     TVM schedule+codegen -- NPUCompiler.compile_linear is NOT called.
 
     Used to delegate to compile_linear whenever the compiler object had

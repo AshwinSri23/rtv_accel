@@ -48,8 +48,7 @@ class SafeTensorsModel:
     all at once -- Qwen3-0.6B's full weight set is ~2.4 GB as float32.
     (This class itself has always been dtype-agnostic; only its original
     caller was INT8-specific -- see toolchain/checkpoint_loader.py for
-    the current FP32 caller, and TODO.md/rtv-accel-fp32-only-target in
-    project memory for the precision pivot.)
+    the current FP32 caller.)
     """
 
     def __init__(self, path: str):

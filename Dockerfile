@@ -1,8 +1,8 @@
-# Try RTV-Accel without installing anything locally:
+# Try smol_NPU without installing anything locally:
 #
-#   docker build -t rtv-accel .
-#   docker run --rm rtv-accel                      # tiny Gemma-4 on the simulated chip + the cycle sweep
-#   docker run --rm rtv-accel ctest --test-dir build --output-on-failure -R test_int4w   # any single test
+#   docker build -t smol_npu .
+#   docker run --rm smol_npu                      # tiny Gemma-4 on the simulated chip + the cycle sweep
+#   docker run --rm smol_npu ctest --test-dir build --output-on-failure -R test_int4w   # any single test
 #
 # The default run uses the small random Gemma-4 that ships in the repo (no download). It is checked against the saved
 # Hugging Face reference, but it is a tiny test model: it produces random text. The real 26B model needs a 14 GB GGUF
@@ -11,7 +11,7 @@ FROM python:3.12-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /rtv_accel
+WORKDIR /smol_npu
 COPY . .
 
 RUN python -m venv .venv-tvm \
