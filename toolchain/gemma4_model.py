@@ -403,7 +403,9 @@ def open_gemma4(source, max_total, sim, hal, verbose=False, int4_group=0, trace=
         import concurrent.futures as cf
         import multiprocessing as mp
         global _COMPILE_JOB
-        _COMPILE_JOB = lambda rep, pos: _compiler_state(program_a(rep, pos, None))     # noqa: E731
+        # dbg_addrs is filled by program_a, which runs in the worker: send it back with the state (a trace run
+        # with workers otherwise had no n2/mlp addresses in this process and failed with KeyError)
+        _COMPILE_JOB = lambda rep, pos: dict(_compiler_state(program_a(rep, pos, None)), dbg=dict(dbg_addrs))  # noqa: E731
         pool = cf.ProcessPoolExecutor(n_workers, mp_context=mp.get_context("fork"))
         list(pool.map(_noop, range(n_workers)))            # start every worker now: before the simulator's pipes exist
 
@@ -422,6 +424,7 @@ def open_gemma4(source, max_total, sim, hal, verbose=False, int4_group=0, trace=
         c.instruction_stream = bytearray(st["stream"])
         c._const_regions, c._const_cache = st["regions"], st["cache"]
         c._dram_cursor, c._staging_cursor, c._staging_peak = st["cursors"]
+        dbg_addrs.update(st.get("dbg", {}))
         return c
 
     def a_program(li, pos, xin):
