@@ -348,7 +348,8 @@ class Codegen:
         else:
             op_b = 0
         word = encode(opcode=Opcode.EXEC_ALU, sram_addr=self.slot["A"],
-                      stride=op_b, dim_m=TILE, dim_n=TILE,
+                      stride=op_b, dim_m=TILE if activation == ActivationMode.TRANSPOSE else self.dim_m,
+                      dim_n=TILE,
                       activation=int(activation), dtype=int(self.dtype))
         self._emit_word(word)
 
@@ -637,40 +638,43 @@ def emit(compiler, sch, dram, dtype=DType.INT8, kind="gemm", scale_num=0,
          lut_dram=None, temperature=0, reduce_accumulate=False, indirect=None):
     """Emit instructions for a scheduled PrimFunc into `compiler` (through the stream cache)."""
     import os
+    # Rows that elementwise LOAD/EXEC/STORE move (tvm_backend._elemwise_rows sets compiler.elem_rows inside a span
+    # where only row 0 is live, e.g. SwiGLU's activation in decode); None = the whole tile.
+    rows = getattr(compiler, "elem_rows", None) if kind == "elemwise" else None
     names = sorted(dram)
     if indirect or os.environ.get("RTV_NO_STREAM_CACHE") or len(names) + 1 > _MAX_BUFFERS \
             or not hasattr(compiler, "instruction_stream"):
         return _emit_uncached(compiler, sch, dram, dtype, kind, scale_num, lut_dram, temperature,
-                              reduce_accumulate, indirect)
+                              reduce_accumulate, indirect, rows=rows)
     func = sch.mod["main"]
     key = (tvm_ffi.structural_hash(func), tuple(str(getattr(p, "name", p)) for p in func.params),
            tuple(names), int(dtype), kind, scale_num, temperature, bool(reduce_accumulate),
-           lut_dram is not None)
+           lut_dram is not None, rows)
     ent = _STREAM_CACHE.get(key, False)
     if ent is not False and ent is not None and not tvm_ffi.structural_equal(ent[0], func):
         ent = None                   # hash collision: do not trust, do not cache
         STREAM_CACHE_STATS["uncacheable"] += 1
         return _emit_uncached(compiler, sch, dram, dtype, kind, scale_num, lut_dram, temperature,
-                              reduce_accumulate, indirect)
+                              reduce_accumulate, indirect, rows=rows)
     keys = names + (["__lut__"] if lut_dram is not None else [])
     real = [dram[n] for n in names] + ([lut_dram] if lut_dram is not None else [])
     if ent is None:
         STREAM_CACHE_STATS["uncacheable"] += 1
         return _emit_uncached(compiler, sch, dram, dtype, kind, scale_num, lut_dram, temperature,
-                              reduce_accumulate, indirect)
+                              reduce_accumulate, indirect, rows=rows)
     if ent is False:
         fake = [(i + 1) * _FAKE_STRIDE for i in range(len(keys))]
         sink = _StreamSink()
         fdram = {n: fake[i] for i, n in enumerate(names)}
         _emit_uncached(sink, sch, fdram, dtype, kind, scale_num,
                        fake[-1] if lut_dram is not None else None, temperature,
-                       reduce_accumulate, None)
+                       reduce_accumulate, None, rows=rows)
         template = bytes(sink.instruction_stream)
         if not _template_ok(template, fake):
             _STREAM_CACHE[key] = None
             STREAM_CACHE_STATS["uncacheable"] += 1
             return _emit_uncached(compiler, sch, dram, dtype, kind, scale_num, lut_dram,
-                                  temperature, reduce_accumulate, indirect)
+                                  temperature, reduce_accumulate, indirect, rows=rows)
         ent = (func, template, fake)
         _STREAM_CACHE[key] = ent
         STREAM_CACHE_STATS["miss"] += 1
@@ -681,8 +685,10 @@ def emit(compiler, sch, dram, dtype=DType.INT8, kind="gemm", scale_num=0,
 
 
 def _emit_uncached(compiler, sch, dram, dtype=DType.INT8, kind="gemm", scale_num=0,
-                   lut_dram=None, temperature=0, reduce_accumulate=False, indirect=None):
+                   lut_dram=None, temperature=0, reduce_accumulate=False, indirect=None, rows=None):
     cg = Codegen(compiler, dram, dtype, kind)
+    if rows:
+        cg.dim_m = rows
     cg.scale_num = scale_num
     cg.lut_dram = lut_dram
     cg.temperature = temperature

@@ -38,6 +38,7 @@ emit_composite covers) the addressing/scheduling of the instruction stream
 itself.
 """
 
+import contextlib
 import os
 import sys
 
@@ -820,6 +821,31 @@ def _gemm_a_rows(compiler):
     return getattr(compiler, "gemm_a_rows", None) or compiler.tile_dim
 
 
+def _weight_gemm_reads_a_rows(compiler, w_addr):
+    """True when _emit_weight_matmul_fp32 for this weight loads only _gemm_a_rows rows of A and zero-fills the rest
+    of the A slots (so output rows past a_rows are exactly 0): the INT4W / INT8W / BF16W and quant-plane paths. The
+    plain FP32 path (_emit_matmul_fp32) is TVM-scheduled on whole tiles and reads every row of A."""
+    if getattr(compiler, "qweights", {}).get(w_addr) is not None:
+        return True
+    return bool(getattr(compiler, "int4_group", 0) or getattr(compiler, "int8_weights", False)
+                or getattr(compiler, "bf16_weights", False))
+
+
+@contextlib.contextmanager
+def _elemwise_rows(compiler, rows):
+    """Elementwise ops emitted inside this block move and compute only `rows` rows (LOAD_TILE / EXEC_ALU /
+    SCALAR_ALU / STORE_TILE dim_m), not the whole tile. Only for a span whose buffers are consumed solely by
+    row-independent ops and finally by a weight GEMM that loads the same rows: rows past `rows` of those buffers
+    are left as whatever staging held, which is harmless there but would corrupt a REDUCE over the tile (RMSNorm,
+    softmax) or a whole-tile FP32 GEMM. rows >= tile_dim is the normal whole-tile emission."""
+    prev = getattr(compiler, "elem_rows", None)
+    compiler.elem_rows = rows if rows < compiler.tile_dim else None
+    try:
+        yield
+    finally:
+        compiler.elem_rows = prev
+
+
 def _emit_a_slot_zero_fill(compiler, a_slots, emit, zero=None):
     """With row-0-only A loads, rows 1..15 of each A SRAM slot must be zero (they feed output rows 1..15). Other
     ops reuse these slots with full tiles, so zero them at the start of every GEMM: depth x 1 KB of loads."""
@@ -1164,17 +1190,6 @@ def _emit_swiglu_ffn_fp32(compiler, hidden, inter, x_addr, w_gate_addr,
                 C[vi, vj] = A[vi, vj] / (T.float32(1.0)
                                         + T.exp(T.float32(0.0) - A[vi, vj]))
 
-    if act == "silu":
-        codegen.emit(compiler,
-                     schedule.schedule_unary(silu, "silu", intrin.register_silu_fp32()),
-                     {"A": gate_stage, "C": gate_stage}, dtype=DType.FP32, kind="elemwise")
-    elif act == "gelu_tanh":          # Gemma: built from existing ops (see _emit_gelu_tanh_fp32)
-        g_out = compiler.alloc_staging(stage_bytes)
-        _emit_gelu_tanh_fp32(compiler, inter, gate_stage, g_out)
-        gate_stage = g_out
-    else:
-        raise ValueError(f"unknown activation {act!r}")
-
     @T.prim_func(s_tir=True)
     def mul(a: T.handle, b: T.handle, c: T.handle) -> None:
         A = T.match_buffer(a, (M, inter), "float32")
@@ -1185,10 +1200,27 @@ def _emit_swiglu_ffn_fp32(compiler, hidden, inter, x_addr, w_gate_addr,
                 vi, vj = T.axis.remap("SS", [i, j])
                 C[vi, vj] = A[vi, vj] * B[vi, vj]
 
-    codegen.emit(compiler,
-                 schedule.schedule_binary(mul, "mul", intrin.register_mul_fp32()),
-                 {"A": gate_stage, "B": up_stage, "C": act_stage},
-                 dtype=DType.FP32, kind="elemwise")
+    # Decode: the gate/up GEMMs produce one live row (row 0) and the down GEMM reads only that row, so the
+    # activation and the gate*up product in between need not move the 15 padding rows. For Gemma's GELU (about 60
+    # elementwise passes) this was ~2 GB of the ~4 GB of non-weight DRAM traffic per token. Only when the down
+    # projection's weight path loads a_rows rows (see _elemwise_rows for why).
+    rows = _gemm_a_rows(compiler) if _weight_gemm_reads_a_rows(compiler, w_down_addr) else M
+    with _elemwise_rows(compiler, rows):
+        if act == "silu":
+            codegen.emit(compiler,
+                         schedule.schedule_unary(silu, "silu", intrin.register_silu_fp32()),
+                         {"A": gate_stage, "C": gate_stage}, dtype=DType.FP32, kind="elemwise")
+        elif act == "gelu_tanh":          # Gemma: built from existing ops (see _emit_gelu_tanh_fp32)
+            g_out = compiler.alloc_staging(stage_bytes)
+            _emit_gelu_tanh_fp32(compiler, inter, gate_stage, g_out)
+            gate_stage = g_out
+        else:
+            raise ValueError(f"unknown activation {act!r}")
+
+        codegen.emit(compiler,
+                     schedule.schedule_binary(mul, "mul", intrin.register_mul_fp32()),
+                     {"A": gate_stage, "B": up_stage, "C": act_stage},
+                     dtype=DType.FP32, kind="elemwise")
 
     _emit_weight_matmul_fp32(compiler, M, hidden, inter, act_stage, w_down_addr, out_addr)
 
