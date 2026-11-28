@@ -136,6 +136,19 @@ def main():
     t0 = time.time(); b = relocate_reference(big, src, tgt, 0, []); t_old = time.time() - t0
     print(f"{'PASS' if a == b else 'FAIL'}  1.3M instructions, 60 regions: identical; {t_new * 1e3:.0f} ms vs {t_old * 1e3:.0f} ms")
     ok &= a == b and t_new < t_old
+    # one RelocationPlan reused across many targets (how gemma4_model relocates a template onto every layer of its
+    # type): each apply() must equal a fresh _relocate_instructions call, and be cheaper than one
+    shared = [(0x700000, 0x400)]
+    plan = tvm_backend.RelocationPlan(big, src, shared)
+    same, t_plan, t_fn = True, 0.0, 0.0
+    for t in range(5):
+        tg = {k: (v[0] + 0x400000 * (t + 1), v[1]) for k, v in src.items()}
+        t0 = time.time(); x = plan.apply(tg, 0x1000 * t); t_plan += time.time() - t0
+        t0 = time.time(); y = tvm_backend._relocate_instructions(big, src, tg, 0x1000 * t, shared); t_fn += time.time() - t0
+        same &= x == y
+    print(f"{'PASS' if same else 'FAIL'}  one RelocationPlan applied to 5 targets == 5 separate "
+          f"relocations; {t_plan / 5 * 1e3:.0f} ms vs {t_fn / 5 * 1e3:.0f} ms per target")
+    ok &= same
     return 0 if ok else 1
 
 

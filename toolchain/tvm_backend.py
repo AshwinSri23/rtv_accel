@@ -3699,61 +3699,97 @@ def _relocate_instructions(instr_bytes, source_roles, target_roles, staging_delt
          because every layer at a given config consumes exactly the
          same amount of staging).
     """
-    import numpy as np
-    n = len(instr_bytes) // 16
-    raw = np.frombuffer(instr_bytes, dtype=np.uint8).reshape(n, 16)
-    opc = raw[:, 0] >> 4                           # opcode = hi bits 60..63 (big-endian byte 0, high nibble)
-    mem_idx = np.flatnonzero((opc == int(Opcode.LOAD_TILE)) | (opc == int(Opcode.STORE_TILE)))
-    if mem_idx.size == 0:
-        return bytes(instr_bytes)
-    be = np.frombuffer(instr_bytes, dtype=">u8").reshape(n, 2)
-    hi = be[mem_idx, 0].astype(np.uint64)          # only LOAD/STORE rows are ever looked at or rewritten
-    lo = be[mem_idx, 1].astype(np.uint64)
-    # LOAD/STORE address = 32-bit dram_addr field (hi bits 24..55) + dram_hi (lo bits 36..39, ISA v1.6) so
-    # images above 4 GB (real MoE expert pools) relocate correctly.
-    # INDIRECT_ADDR loads reuse those bits as an SRAM pointer, not an address.
-    ind = (lo & np.uint64(0x7F)) == np.uint64(0x14)
-    a = (((hi >> np.uint64(24)) & np.uint64(0xFFFFFFFF)) |
-         np.where(ind, np.uint64(0), ((lo >> np.uint64(36)) & np.uint64(0xF)) << np.uint64(32))).astype(np.int64)
-    todo = np.ones(a.shape, bool)
-    for start, nbytes in shared_ranges:          # (1) shared constants stay put
-        todo &= ~((a >= start) & (a < start + nbytes))
-    new = a.copy()
-    if source_roles:                              # (2) the region (role) an address falls in
-        names = list(source_roles)
-        st = np.array([source_roles[r][0] for r in names], dtype=np.int64)
-        nb = np.array([source_roles[r][1] for r in names], dtype=np.int64)
-        tg = np.array([target_roles[r][0] for r in names], dtype=np.int64)
-        order = np.argsort(st, kind="stable")
-        st, nb, tg = st[order], nb[order], tg[order]
-        if (st[1:] >= st[:-1] + nb[:-1]).all():   # disjoint regions (the normal case): one binary search
-            j = np.searchsorted(st, a, side="right") - 1
-            jc = np.maximum(j, 0)
-            hit = todo & (j >= 0) & (a < st[jc] + nb[jc])
-            new[hit] = tg[jc[hit]] + (a[hit] - st[jc[hit]])
-            todo &= ~hit
-        else:                                     # overlapping regions: the first one listed wins
-            for role, (start, nbytes) in source_roles.items():
-                sel = todo & (a >= start) & (a < start + nbytes)
-                new[sel] = target_roles[role][0] + (a[sel] - start)
-                todo &= ~sel
-    new[todo] = a[todo] + staging_delta          # (3) per-layer staging
-    changed = new != a
-    if not changed.any():
-        return bytes(instr_bytes)
-    if (new[changed] < 0).any() or (new[changed] >> 36).any():
-        raise ValueError("relocated DRAM address does not fit the 36-bit LOAD/STORE address")
-    if (changed & ind & (new >> 32 != 0)).any():
-        raise ValueError("indirect LOAD/STORE address does not fit 32 bits")
-    nu = new.astype(np.uint64)
-    hi = np.where(changed, (hi & ~(np.uint64(0xFFFFFFFF) << np.uint64(24))) |
-                  ((nu & np.uint64(0xFFFFFFFF)) << np.uint64(24)), hi)
-    lo = np.where(changed & ~ind, (lo & ~(np.uint64(0xF) << np.uint64(36))) | ((nu >> np.uint64(32)) << np.uint64(36)), lo)
-    out = bytearray(instr_bytes)
-    ob = np.frombuffer(out, dtype=">u8").reshape(n, 2)
-    ob[mem_idx, 0] = hi
-    ob[mem_idx, 1] = lo
-    return bytes(out)
+    return RelocationPlan(instr_bytes, source_roles, shared_ranges).apply(target_roles, staging_delta)
+
+
+class RelocationPlan:
+    """_relocate_instructions split in two: everything that depends only on the template stream, its source roles
+    and the shared ranges (decoding the LOAD/STORE rows, classifying each address as shared / inside a role at some
+    offset / staging) is done ONCE here; apply() then relocates onto one target layer with a gather-add and one
+    write-back. A Gemma-4 decode step relocates the same template onto every layer of its type (and program B onto
+    every layer), so the classification was being repeated ~60 times per token on 1.3-1.7 M-instruction streams.
+    apply(target, delta) == _relocate_instructions(stream, source, target, delta, shared), byte for byte (the
+    function is now this class; test_relocate_fast.py checks it against the original mask-per-region algorithm)."""
+
+    def __init__(self, instr_bytes, source_roles, shared_ranges):
+        import numpy as np
+        self.instr = bytes(instr_bytes)
+        n = len(self.instr) // 16
+        self.n = n
+        raw = np.frombuffer(self.instr, dtype=np.uint8).reshape(n, 16)
+        opc = raw[:, 0] >> 4                           # opcode = hi bits 60..63 (big-endian byte 0, high nibble)
+        self.mem_idx = np.flatnonzero((opc == int(Opcode.LOAD_TILE)) | (opc == int(Opcode.STORE_TILE)))
+        if self.mem_idx.size == 0:
+            return
+        be = np.frombuffer(self.instr, dtype=">u8").reshape(n, 2)
+        hi = be[self.mem_idx, 0].astype(np.uint64)     # only LOAD/STORE rows are ever looked at or rewritten
+        lo = be[self.mem_idx, 1].astype(np.uint64)
+        # LOAD/STORE address = 32-bit dram_addr field (hi bits 24..55) + dram_hi (lo bits 36..39, ISA v1.6) so
+        # images above 4 GB (real MoE expert pools) relocate correctly.
+        # INDIRECT_ADDR loads reuse those bits as an SRAM pointer, not an address.
+        ind = (lo & np.uint64(0x7F)) == np.uint64(0x14)
+        a = (((hi >> np.uint64(24)) & np.uint64(0xFFFFFFFF)) |
+             np.where(ind, np.uint64(0), ((lo >> np.uint64(36)) & np.uint64(0xF)) << np.uint64(32))).astype(np.int64)
+        todo = np.ones(a.shape, bool)
+        for start, nbytes in shared_ranges:          # (1) shared constants stay put
+            todo &= ~((a >= start) & (a < start + nbytes))
+        self.names = list(source_roles)
+        role = np.full(a.shape, -1, np.int64)         # index into self.names, -1 = not in a role
+        off = np.zeros(a.shape, np.int64)
+        if source_roles:                              # (2) the region (role) an address falls in
+            st = np.array([source_roles[r][0] for r in self.names], dtype=np.int64)
+            nb = np.array([source_roles[r][1] for r in self.names], dtype=np.int64)
+            order = np.argsort(st, kind="stable")
+            sts, nbs = st[order], nb[order]
+            if (sts[1:] >= sts[:-1] + nbs[:-1]).all():   # disjoint regions (the normal case): one binary search
+                j = np.searchsorted(sts, a, side="right") - 1
+                jc = np.maximum(j, 0)
+                hit = todo & (j >= 0) & (a < sts[jc] + nbs[jc])
+                role[hit] = order[jc[hit]]
+                off[hit] = a[hit] - sts[jc[hit]]
+                todo &= ~hit
+            else:                                     # overlapping regions: the first one listed wins
+                for r, name in enumerate(self.names):
+                    start, nbytes = source_roles[name]
+                    sel = todo & (a >= start) & (a < start + nbytes)
+                    role[sel] = r
+                    off[sel] = a[sel] - start
+                    todo &= ~sel
+        self.a, self.ind, self.role, self.off, self.staging = a, ind, role, off, todo
+        self.in_role = np.flatnonzero(role >= 0)
+        self.role_in, self.off_in = role[self.in_role], off[self.in_role]
+        self.stage_idx = np.flatnonzero(todo)
+        self.hi_clr = hi & ~(np.uint64(0xFFFFFFFF) << np.uint64(24))
+        self.lo = lo
+        self.lo_clr = lo & ~(np.uint64(0xF) << np.uint64(36))
+
+    def apply(self, target_roles, staging_delta):
+        import numpy as np
+        if self.mem_idx.size == 0:
+            return self.instr
+        new = self.a.copy()
+        if self.names:
+            tg = np.array([target_roles[r][0] for r in self.names], dtype=np.int64)
+            new[self.in_role] = tg[self.role_in] + self.off_in
+        if staging_delta:
+            new[self.stage_idx] += staging_delta      # (3) per-layer staging
+        changed = new != self.a
+        if not changed.any():
+            return self.instr
+        if (new[changed] < 0).any() or (new[changed] >> 36).any():
+            raise ValueError("relocated DRAM address does not fit the 36-bit LOAD/STORE address")
+        if (changed & self.ind & (new >> 32 != 0)).any():
+            raise ValueError("indirect LOAD/STORE address does not fit 32 bits")
+        nu = new.astype(np.uint64)
+        # Unchanged rows re-encode to their own bits (the address field is rebuilt from the same address), so no
+        # select is needed except for INDIRECT_ADDR rows, whose dram_hi bits are an SRAM pointer and stay as they are.
+        hi = self.hi_clr | ((nu & np.uint64(0xFFFFFFFF)) << np.uint64(24))
+        lo = np.where(self.ind, self.lo, self.lo_clr | ((nu >> np.uint64(32)) << np.uint64(36)))
+        out = bytearray(self.instr)
+        ob = np.frombuffer(out, dtype=">u8").reshape(self.n, 2)
+        ob[self.mem_idx, 0] = hi
+        ob[self.mem_idx, 1] = lo
+        return bytes(out)
 
 
 def _emit_model_kvcache_fp32_relocated(compiler, n_layers, hidden, inter, n_heads,

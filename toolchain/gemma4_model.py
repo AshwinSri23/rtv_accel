@@ -388,7 +388,7 @@ def open_gemma4(source, max_total, sim, hal, verbose=False, int4_group=0, trace=
     for li, k in enumerate(type_key):
         rep_of.setdefault(k, li)
     step_caches = {k: DecodeStepCache(M, x_addr) for k in rep_of}
-    a_templates = {}                     # type key -> (pos, compiler) for the current position
+    a_templates = {}                     # type key -> (pos, compiler, [RelocationPlan]) for the current position
     b_state = {}                         # template compiler, sentinel region addresses, rep roles
     SENT_W, SENT_S = 1234.5, 4321.25
 
@@ -444,14 +444,16 @@ def open_gemma4(source, max_total, sim, hal, verbose=False, int4_group=0, trace=
                 step_caches[k].observe(pos, comp)
                 if stats is not None:
                     stats.setdefault("programs", {}).setdefault(f"A_{k[3]}", bytes(comp.instruction_stream))
-            tpl = a_templates[k] = (pos, comp)
+            tpl = a_templates[k] = (pos, comp, [])
         comp = tpl[1]
         rep = rep_of[k]
         if li == rep:
             stream = comp.instruction_stream
         else:
-            stream = tvm_backend._relocate_instructions(
-                bytes(comp.instruction_stream), a_roles(rep, pos // M + 1), a_roles(li, pos // M + 1), 0, list(comp._const_cache.values()))
+            if not tpl[2]:                       # classify the template's addresses once per (type, position)
+                tpl[2].append(tvm_backend.RelocationPlan(
+                    comp.instruction_stream, a_roles(rep, pos // M + 1), list(comp._const_cache.values())))
+            stream = tpl[2][0].apply(a_roles(li, pos // M + 1), 0)
         c = clone(comp, stream, comp._const_regions)
         if xin is not None:
             c._const_regions[x_addr] = xin.tobytes()
@@ -476,12 +478,12 @@ def open_gemma4(source, max_total, sim, hal, verbose=False, int4_group=0, trace=
                         sent[addr] = ("s", 0)
             if sum(1 for v in sent.values() if v[0] == "w") != top_k or sum(1 for v in sent.values() if v[0] == "s") != 1:
                 raise RuntimeError("could not locate the route-weight / layer-scalar constant tiles in program B")
-            st = b_state[esig[li]] = dict(tpl=tpl, sent=sent, roles=b_roles(rep, idx0))
+            st = b_state[esig[li]] = dict(tpl=tpl, sent=sent, plan=tvm_backend.RelocationPlan(
+                tpl.instruction_stream, b_roles(rep, idx0), list(tpl._const_cache.values())))
             if stats is not None:
                 stats.setdefault("programs", {}).setdefault("B_experts", bytes(tpl.instruction_stream))
         tpl = st["tpl"]
-        stream = tvm_backend._relocate_instructions(
-            bytes(tpl.instruction_stream), st["roles"], b_roles(li, idx), 0, list(tpl._const_cache.values()))
+        stream = st["plan"].apply(b_roles(li, idx), 0)
         regions = dict(tpl._const_regions)
         for addr, (kind_, j) in st["sent"].items():
             val = wts[j] if kind_ == "w" else layers[li]["layer_scalar"]
