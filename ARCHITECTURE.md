@@ -353,8 +353,8 @@ Microbenchmark, the common decode GEMM (16x64x16, one live row, the other fiftee
 per call, **3.8x**. That is the kernel only; the effect on whole-token time depends on the share of time spent in these
 GEMMs and has to be measured on the model (see TODO.md).
 
-Remaining ideas, in order of expected value: (1) the same vectorisation for the BF16W, INT8W and FP32 paths (they may
-already be auto-vectorised at -O3; not checked); (2) threading the GEMM across output columns, since 7 of 8 cores are
+Remaining ideas, in order of expected value: (1) the same vectorisation for the BF16W, INT8W and FP32 paths (checked
+2026-11-28: they are, GCC vectorises all three inner loops with 32-byte AVX2 at -O3, so nothing to do); (2) threading the GEMM across output columns, since 7 of 8 cores are
 idle (tiles are 16x16..., so the handoff cost has to be small); (3) an integrated-GPU kernel (shared memory means no copy
 cost, but launch overhead dominates unless many tiles are batched per launch). The Intel NPU is INT8-oriented and does not
 fit the FP32 x INT4-with-group-scale semantics. Measured after the changes above (6-layer / 40-position real-model run, 107 s -> 84 s overall): skipping all-zero
