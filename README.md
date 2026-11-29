@@ -1,4 +1,4 @@
-# smol_NPU
+# rtv_accel
 
 [![CI](https://github.com/AshwinSri23/smol_NPU/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/AshwinSri23/smol_NPU/actions/workflows/ci.yml)
 
@@ -196,7 +196,7 @@ compile ahead of time (`RTV_COMPILE_WORKERS`). By default, their number is chose
 full model on a 31 GB machine, and up to 3 for small models), and setting `RTV_COMPILE_WORKERS=0` turns them off when
 memory is limited.
 
-**Try it in a container, with no setup.** `docker build -t smol_npu . && docker run --rm smol_npu` builds the simulator
+**Try it in a container, with no setup.** `docker build -t rtv_accel . && docker run --rm rtv_accel` builds the simulator
 and runs the small random Gemma-4, checking it against the saved Hugging Face reference with no download, followed by a
 short cycle sweep. The tiny model produces random text, while the real 26B model requires the GGUF file as described
 above.

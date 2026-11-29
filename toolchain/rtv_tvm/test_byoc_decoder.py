@@ -4,7 +4,7 @@ test_byoc_decoder.py -- TODO 5.4 step 4's acceptance test: the graph-driven (BYO
 produces a BYTE-IDENTICAL instruction stream to the hand-driven decoder.
 
 A Qwen3 decode step is built as a Relax graph (decoder_graph.py): RMSNorm, residual adds
-and the SwiGLU FFN are claimed by the smol_NPU patterns and lowered by emit_composite;
+and the SwiGLU FFN are claimed by the rtv_accel patterns and lowered by emit_composite;
 the config-aware attention block (q/k-norm, RoPE, KV-cache, GQA) is an extern call lowered
 by the existing emitter. For each of
 

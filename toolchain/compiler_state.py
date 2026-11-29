@@ -1,5 +1,5 @@
 """
-compiler_state.py — shared device/compiler state for the smol_NPU toolchain.
+compiler_state.py — shared device/compiler state for the rtv_accel toolchain.
 
 Extracted from npu_compiler.py when that file's ~3000 lines of INT8-era
 Pass 1/2 graph-ingestion and compile_* orchestration logic were retired

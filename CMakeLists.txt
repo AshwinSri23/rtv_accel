@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(smol_npu LANGUAGES CXX)
+project(rtv_accel LANGUAGES CXX)
 
 # The simulator executes ~10^8 instructions per generated token: an unoptimised build (CMake's default when
 # CMAKE_BUILD_TYPE is empty) is several times slower.

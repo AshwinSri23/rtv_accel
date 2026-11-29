@@ -5,7 +5,7 @@ to something that lowers a real fragment of a decoder layer.
 
 Graph: out = x + SwiGLU_FFN(RMSNorm(x, gamma))   (the FFN half of a Qwen3 layer).
 
-  1. Coverage: the smol_NPU patterns claim EVERY op (rmsnorm, swiglu_ffn, add), no
+  1. Coverage: the rtv_accel patterns claim EVERY op (rmsnorm, swiglu_ffn, add), no
      operator is left over.
   2. Acceptance bar from TODO 5.4 step 4: the instruction stream emitted by
      byoc_graph.emit_graph is BYTE-IDENTICAL to the one the hand-driven emitters

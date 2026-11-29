@@ -1,5 +1,5 @@
 """
-rtv_isa.py — smol_NPU ISA definitions and 128-bit instruction encoding.
+rtv_isa.py — rtv_accel ISA definitions and 128-bit instruction encoding.
 
 Mirrors inc/decoder.hpp exactly.  Every opcode value and activation mode
 value must stay in sync with the C++ enums.

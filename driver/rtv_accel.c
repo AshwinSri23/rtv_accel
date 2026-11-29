@@ -1,4 +1,4 @@
-// ─── rtv_accel: smol_NPU NPU character device driver ────────────────────────
+// ─── rtv_accel: NPU character device driver ────────────────────────────────
 //
 // Part 3: adds the ioctl control-plane handshake (rtv_accel_ioctl.h) --
 // START/WAIT_FOR_JOB/JOB_DONE/WAIT_DONE, backed by two wait queues.  This is
@@ -37,7 +37,7 @@
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("rtv_accel");
-MODULE_DESCRIPTION("smol_NPU NPU character device driver");
+MODULE_DESCRIPTION("rtv_accel NPU character device driver");
 MODULE_VERSION("0.3");
 
 static dev_t          rtv_devt;
