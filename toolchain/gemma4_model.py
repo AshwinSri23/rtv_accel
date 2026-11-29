@@ -710,7 +710,7 @@ def main():
         prompt_ids = tok(render_chat(a.gguf, msgs), add_special_tokens=False)["input_ids"]
         assert prompt_ids[0] == 2, "the rendered prompt must start with <bos>"
         stop = (1, 106)                     # <eos>, <turn|>
-        n_prompt, seen = len(prompt_ids), []
+        seen = []
 
         def on_token(t):                     # stream: print the newly decoded text as tokens arrive
             if t in stop:

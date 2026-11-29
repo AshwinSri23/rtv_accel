@@ -46,19 +46,16 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import tvm                                          # noqa: E402
 from tvm import relax                               # noqa: E402
-from tvm.relax.dpl import pattern as dpl            # noqa: E402
-from tvm.relax.backend.pattern_registry import register_patterns  # noqa: E402
 from tvm.script import tirx as T                    # noqa: E402
 import tvm_fast_stack                                # noqa: E402
 if not os.environ.get("RTV_NO_FAST_STACK"):
     tvm_fast_stack.install()    # cheap TVMScript decorators; see tvm_fast_stack.py
 
-from compiler_state import NPUCompiler, DType, SRAMMap, TILE, _padded, _align   # noqa: E402
+from compiler_state import NPUCompiler, SRAMMap, TILE, _padded   # noqa: E402
 
 from rtv_tvm import patterns, schedule, codegen, intrin
-from rtv_isa import DType, Opcode, ActivationMode, encode, decode, to_bytes
+from rtv_isa import DType, Opcode, ActivationMode, encode, to_bytes
 
 CODEGEN = patterns.CODEGEN
 

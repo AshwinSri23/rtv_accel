@@ -32,8 +32,6 @@ def case_same_frames():
         a.extend(inspect.stack())
         b.extend(F.fast_stack())
     deep(30, grab)
-    same_frames = [x.frame for x in a] == [x.frame for x in b][:len(a)] or \
-        [x.frame.f_code for x in a][1:] == [x.frame.f_code for x in b][1:]
     # frame 0 of fast_stack is its caller (grab); inspect.stack() called from grab is the same
     ctx_a, ctx_b = a[2].code_context, b[2].code_context
     return (len(a) == len(b) and [x.frame for x in a] == [x.frame for x in b] and ctx_a == ctx_b

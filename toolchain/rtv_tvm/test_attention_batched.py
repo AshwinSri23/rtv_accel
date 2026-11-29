@@ -136,7 +136,7 @@ def run_single_head_case(head_dim=16, seed=3):
 
 def run_gqa_case(n_heads, n_kv_heads, head_dim=16, seed=5):
     rng = np.random.default_rng(seed)
-    q_dim, kv_dim = n_heads * head_dim, n_kv_heads * head_dim
+    q_dim = n_heads * head_dim
     q = rng.normal(size=(M, n_heads, head_dim)).astype(np.float32)
     k = rng.normal(size=(M, n_kv_heads, head_dim)).astype(np.float32)
     v = rng.normal(size=(M, n_kv_heads, head_dim)).astype(np.float32)

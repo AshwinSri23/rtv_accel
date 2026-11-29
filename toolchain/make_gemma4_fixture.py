@@ -74,7 +74,7 @@ def main():
     m.save_pretrained(d, safe_serialization=True)
     with torch.no_grad():
         out = m.generate(torch.tensor([PROMPT]), max_new_tokens=N_NEW, do_sample=False)[0].tolist()
-        steps, picks = [], []
+        steps = []
         for t in range(len(PROMPT) - 1, len(out) - 1):
             lg = m(torch.tensor([out[:t + 1]])).logits[0, -1]
             top = lg.topk(5)

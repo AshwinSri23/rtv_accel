@@ -414,11 +414,10 @@ class Codegen:
         name = node.loop_var.name
         k_tiles = int(node.extent)
         body = node.body
-        a_realize = b_realize = gemm_node = None
+        a_realize = b_realize = None
         if isinstance(body, tir.SeqStmt) and len(body.seq) >= 3:
             a_realize = self._staging_block(body.seq[0])
             b_realize = self._staging_block(body.seq[1])
-            gemm_node = body.seq[2]
         if a_realize is None or b_realize is None:
             for v in range(k_tiles):
                 self.visit(node.body, dict(env, **{name: v, "__k__": v}))

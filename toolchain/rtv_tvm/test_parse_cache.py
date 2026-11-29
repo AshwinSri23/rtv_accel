@@ -43,7 +43,6 @@ def main():
     assert a is b and a is not c
     assert tvm_ffi.structural_equal(a, b) and not tvm_ffi.structural_equal(a, c)
     assert tuple(a.params[0].name for _ in [0]) and a.attrs["global_symbol"] == "f"
-    u0 = S["uncacheable"]
     make_helper(8, lambda: 1)
     make_helper(8, lambda: 2)
     # `helper` is read as a free variable only by the enclosing function, not g, so g stays cacheable;

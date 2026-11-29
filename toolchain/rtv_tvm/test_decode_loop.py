@@ -94,7 +94,6 @@ def run_decode_loop_case(hidden, inter, n_heads, n_kv_heads, head_dim,
                          n_layers, n_steps, seed=17, use_qk_norm=False):
     rng = np.random.default_rng(seed)
     q_dim, kv_dim = n_heads * head_dim, n_kv_heads * head_dim
-    w = DType.BYTES[DType.FP32]
 
     def w_(shape, s=0.2):
         return (rng.normal(size=shape) * s).astype(np.float32)

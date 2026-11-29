@@ -57,7 +57,7 @@ def worker(args):
 
     ids = json.load(open(IDS))[:args.positions]
     src = load_gemma4_gguf(GGUF, args.layers)
-    cfg, layers = src[0], src[1]
+    layers = src[1]
     ltypes = [l["type"] for l in layers]
     from gemma4_gguf import GGUF as GGUFFile, gguf_config
     out = dict(layer_types=ltypes, all_layer_types=gguf_config(GGUFFile(GGUF))["layer_types"], steps=[])
@@ -122,8 +122,6 @@ def report(res, reloc_res, args):
         idx = [i for i, x in enumerate(lt) if x == t]
         if not idx:
             continue
-        per_db = mean(p["db"] for p in step["programs"] if lt[p["layer"]] == t)
-        per_se = mean(p["serial"] for p in step["programs"] if lt[p["layer"]] == t)
         # per-type pair (A+B) cost: sum over A and B of that type's layers divided by number of layers of the type
         pair_db = sum(p["db"] for p in step["programs"] if lt[p["layer"]] == t) / len(idx)
         pair_se = sum(p["serial"] for p in step["programs"] if lt[p["layer"]] == t) / len(idx)

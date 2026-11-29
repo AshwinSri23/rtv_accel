@@ -24,7 +24,7 @@ import json
 import os
 from dataclasses import dataclass
 
-from rtv_isa import DType, SRAMMap, Opcode, ActivationMode, encode
+from rtv_isa import DType, SRAMMap, Opcode, ActivationMode
 
 # The chip config this process compiles for. The array size is baked into the TVM tensor intrinsics when
 # rtv_tvm/intrin.py is imported, so one process compiles for one chip: set RTV_HAL to another config file before

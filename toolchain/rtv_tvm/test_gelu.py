@@ -69,7 +69,6 @@ def main():
         got, n = run(x, after_reduce=(name == "after_norm"))
         ref = gelu_ref(x.astype(np.float32))
         err = np.abs(got - ref)
-        rel = float((err / np.maximum(np.abs(ref), 1e-3)).max())
         good = err.max() < 2e-5 and np.isfinite(got).all()
         ok &= good
         print(f"{'PASS' if good else 'FAIL'}  gelu_{name}  max abs {err.max():.2e}  ({n} instrs)")

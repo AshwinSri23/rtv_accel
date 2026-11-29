@@ -62,7 +62,6 @@ def main():
     qi, kj = torch.arange(T)[:, None], torch.arange(T)[None, :]
     swa_mask = torch.where((kj <= qi) & (kj > qi - cfg_d["sliding_window"]), 0.0, float("-inf"))[None, None]
     out = {"hidden": []}
-    gaps = []                                   # per layer: router prob [T, E] captured by a hook
     cap_probs = []
     with torch.no_grad():
         for li, lw in enumerate(layers):

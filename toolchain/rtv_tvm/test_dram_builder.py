@@ -52,8 +52,7 @@ def _rmsnorm_ref(v, gamma):
 def _layer_ref(x_row, lw, hidden, n_heads, n_kv_heads, head_dim):
     q_dim = n_heads * head_dim
     norm1 = _rmsnorm_ref(x_row, lw["gamma1"])
-    q = (norm1 @ lw["wq"].astype(np.float64)).reshape(n_heads, head_dim)
-    k = (norm1 @ lw["wk"].astype(np.float64)).reshape(n_kv_heads, head_dim)
+    # one token: softmax over its single key is 1, so attention returns v and q, k do not matter
     v = (norm1 @ lw["wv"].astype(np.float64)).reshape(n_kv_heads, head_dim)
     rep = n_heads // n_kv_heads
     ctx = np.zeros((n_heads, head_dim), dtype=np.float64)

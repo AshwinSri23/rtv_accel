@@ -104,7 +104,6 @@ def case_numerics(pos):
 
 
 def case_new_const_rejected():
-    c = CFG
     comp, _, _ = build(True, False, 0)          # a normal run does not raise
     # emulate a layer-2 emitter that creates a shared constant layer 1 did not
     orig = tvm_backend._emit_transformer_layer_kvcache_fp32

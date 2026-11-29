@@ -51,7 +51,6 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     tok = tokenizer(a.tokenizer)
-    seqs = {}
     if a.stage == "chip":
         import gemma4_model
         from gemma4_gguf import load_gemma4_gguf

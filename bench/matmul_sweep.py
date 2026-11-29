@@ -87,7 +87,7 @@ def main():
             db = [cycles(1, d, 1, over, rng)[1] for d in depths]
             print(f"| {bpc} | {lat} | " + " | ".join(f"{c:,}" for c in db) + f" | {db[0] / min(db):.2f}x |")
 
-    print(f"\n## B. Batch size (rows sharing one load of the weights)  [16 B/cycle, 120-cycle latency, depth 3]\n")
+    print("\n## B. Batch size (rows sharing one load of the weights)  [16 B/cycle, 120-cycle latency, depth 3]\n")
     print("| live rows (tokens) | db cycles | cycles per token | per-token cost vs batch 1 |")
     print("|---|---|---|---|")
     base = None
