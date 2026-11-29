@@ -64,12 +64,14 @@ void MemoryController::store_tile(uint16_t sram_addr, uint64_t dram_addr, uint16
 }
 
 uint8_t* MemoryController::sram_ptr(uint16_t offset) {
-    if (offset >= SRAM_BYTES) throw std::out_of_range("sram_ptr: offset out of range");
+    // Always false while SRAM is the full 64 KiB a uint16_t addresses; kept for a smaller SRAM_BYTES.
+    if (std::size_t{offset} >= SRAM_BYTES) throw std::out_of_range("sram_ptr: offset out of range");
     return _sram.data() + offset;
 }
 
 const uint8_t* MemoryController::sram_ptr(uint16_t offset) const {
-    if (offset >= SRAM_BYTES) throw std::out_of_range("sram_ptr: offset out of range");
+    // Always false while SRAM is the full 64 KiB a uint16_t addresses; kept for a smaller SRAM_BYTES.
+    if (std::size_t{offset} >= SRAM_BYTES) throw std::out_of_range("sram_ptr: offset out of range");
     return _sram.data() + offset;
 }
 

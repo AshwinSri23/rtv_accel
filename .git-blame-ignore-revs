@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by git blame (GitHub reads this file automatically).
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format the C++ with clang-format
+dd6b804818a5f535e1b3b30ee20b72f2ed913fde

@@ -1,0 +1,7 @@
+# What the test suite needs, pinned so CI and the Docker image are reproducible.
+# CI caches the venv built from this file; changing it rebuilds the cache.
+# The real-model tools need more (transformers, safetensors, ...): see README.md.
+numpy==2.5.3
+apache-tvm==0.26.0
+apache-tvm-ffi==0.1.13.post3   # 0.1.15 breaks TVM 0.26's FFI
+tokenizers==0.22.2

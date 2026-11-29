@@ -1,0 +1,16 @@
+# Weekly PRs to bump the pinned action SHAs and the CI Python packages.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "apache-tvm*"   # the compiler is written against TVM 0.26's API: upgrade by hand

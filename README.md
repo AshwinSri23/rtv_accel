@@ -1,5 +1,7 @@
 # smol_NPU
 
+[![CI](https://github.com/AshwinSri23/smol_NPU/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/AshwinSri23/smol_NPU/actions/workflows/ci.yml)
+
 A simulated AI chip, together with a compiler that allows a real language model to run on it.
 
 The chip does not exist as silicon, and instead exists as a C++ program (a *simulator*) that behaves exactly as the chip
@@ -155,6 +157,17 @@ cd build && ctest
 The suite contains 55 tests and takes about three and a half minutes. It compares the chip's results with independent
 calculations, including a small random Gemma-4 against Hugging Face's reference.
 
+GitHub Actions runs the same suite on every push and pull request, with each test as its own parallel job, and it also
+checks a few things that the suite alone does not. The C++ has to build without warnings under both GCC and Clang, and
+the whole suite is run a second time with AddressSanitizer and UndefinedBehaviorSanitizer, which catch out-of-bounds
+memory accesses and undefined behaviour inside the simulator. Python is checked with `ruff` and C++ with `clang-format`
+(the rules are in `ruff.toml` and `.clang-format`). It is worth noting that CI also guards speed, not only correctness.
+Since the simulator's timing model is deterministic, the same program always takes the same number of cycles on any
+machine, and as a result `bench/perf_gate.py` can compare a few benchmark programs against the counts saved in
+`bench/data/perf_baseline.json` and fail if any of them changes by even one cycle. When a change is meant to alter the
+counts, `bench/perf_gate.py --update` rewrites the baseline, and the new numbers are committed together with the change
+that caused them.
+
 **Chat with Gemma-4-26B-A4B (multi-turn)**
 
 ```
@@ -240,4 +253,6 @@ is useful for comparing programs but should not be read as a claim about speed.
 | `toolchain/quant_planes.py` | Splits Q4_K / Q8_0 / Q6_K weights into 4-bit planes plus a correction |
 | `toolchain/gemma4_validate.py` | Compares the chip with Hugging Face for validation |
 | `toolchain/generate.py` | The small Qwen3 text-generation demo |
+| `bench/` | Benchmarks, the cycle-count gate (`perf_gate.py`) and their saved results (`data/`) |
+| `.github/workflows/ci.yml` | CI: lint, GCC and Clang builds, the test matrix, sanitizers and the cycle-count gate |
 | `driver/` | An early Linux kernel driver for the chip |
