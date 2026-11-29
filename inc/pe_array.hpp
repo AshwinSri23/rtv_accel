@@ -38,13 +38,9 @@ public:
     // scale_shift— ISA v1.5: right-shift for INT8_QUANT narrowing (default 7 → divide by 128).
     //
     // Throws std::out_of_range if any SRAM window falls outside [0, SRAM_BYTES).
-    void compute_gemm(MemoryController& mem,
-                      uint16_t a_sram, uint16_t b_sram, uint16_t c_sram,
-                      uint16_t M, uint16_t N, uint16_t K,
-                      Decoder::ActivationMode activation = Decoder::ActivationMode::NONE,
-                      bool accumulate = false,
-                      uint8_t scale_shift = 7,
-                      Decoder::DType dtype = Decoder::DType::INT8,
+    void compute_gemm(MemoryController& mem, uint16_t a_sram, uint16_t b_sram, uint16_t c_sram, uint16_t M, uint16_t N,
+                      uint16_t K, Decoder::ActivationMode activation = Decoder::ActivationMode::NONE,
+                      bool accumulate = false, uint8_t scale_shift = 7, Decoder::DType dtype = Decoder::DType::INT8,
                       uint16_t aux_sram = 0);   // INT4W: SRAM address of the N-float scale row
 
     // ── EXEC_ALU ─────────────────────────────────────────────────────────────
@@ -72,12 +68,8 @@ public:
     // RESCALE uses it.
     //
     // Throws std::out_of_range if any SRAM window falls outside [0, SRAM_BYTES).
-    void exec_alu(MemoryController& mem,
-                  uint16_t sram_addr, uint16_t M, uint16_t N,
-                  Decoder::ActivationMode mode,
-                  uint16_t b_sram = 0,
-                  uint32_t params = 0,
-                  Decoder::DType dtype = Decoder::DType::INT8);
+    void exec_alu(MemoryController& mem, uint16_t sram_addr, uint16_t M, uint16_t N, Decoder::ActivationMode mode,
+                  uint16_t b_sram = 0, uint32_t params = 0, Decoder::DType dtype = Decoder::DType::INT8);
 
     // ── REDUCE ───────────────────────────────────────────────────────────────
     //
@@ -95,11 +87,8 @@ public:
     // mode: NONE (default) sums the tile; REDUCE_MAX takes its maximum.
     // dtype selects the element width of the tile read. The residual stream
     // is INT16, so the RMSNorm that consumes it must sum squares over INT16.
-    void reduce(MemoryController& mem,
-                uint16_t tile_sram, uint16_t scalar_sram,
-                uint16_t M, uint16_t N,
-                bool accumulate = false,
-                Decoder::ActivationMode mode = Decoder::ActivationMode::NONE,
+    void reduce(MemoryController& mem, uint16_t tile_sram, uint16_t scalar_sram, uint16_t M, uint16_t N,
+                bool accumulate = false, Decoder::ActivationMode mode = Decoder::ActivationMode::NONE,
                 Decoder::DType dtype = Decoder::DType::INT8);
 
     // ── SCALAR_ALU ───────────────────────────────────────────────────────────
@@ -113,10 +102,6 @@ public:
     //   ELEMWISE_MUL— tile[i] = clamp(tile[i] × scalar / 128, -128, 127)
     //
     // Throws std::out_of_range on any out-of-bounds SRAM access.
-    void scalar_alu(MemoryController& mem,
-                    uint16_t scalar_sram, uint16_t tile_sram,
-                    uint16_t M, uint16_t N,
-                    Decoder::ActivationMode mode,
-                    uint32_t scale_num = 0,
-                    Decoder::DType dtype = Decoder::DType::INT8);
+    void scalar_alu(MemoryController& mem, uint16_t scalar_sram, uint16_t tile_sram, uint16_t M, uint16_t N,
+                    Decoder::ActivationMode mode, uint32_t scale_num = 0, Decoder::DType dtype = Decoder::DType::INT8);
 };

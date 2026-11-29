@@ -44,23 +44,23 @@ public:
     // For binary EXEC_ALU modes (ELEMWISE_MUL): tile A is at sram_addr;
     // tile B is at the address carried in the stride field.
     enum class ActivationMode : uint8_t {
-        NONE        = 0x00,  // pass-through
-        RELU        = 0x01,  // max(0, x) — post-GEMM clamp
-        INT8_QUANT  = 0x02,  // scale and narrow INT32 accumulator to INT8
-        SILU        = 0x03,  // sigmoid(x)×x (Swish) — SwiGLU gate activation
-        SQUARE      = 0x04,  // x² element-wise — RMSNorm step 1
-        RSQRT       = 0x05,  // 1/√x element-wise — RMSNorm step 3
-        ELEMWISE_MUL= 0x06,  // tile_A × tile_B element-wise — SwiGLU: SiLU(gate)×up
-        SCALAR_ADD  = 0x07,  // add scalar from SRAM to every element — RMSNorm: mean(x²)+ε
-        ELEMWISE_ADD= 0x08,  // tile_A + tile_B element-wise — transformer residuals
-        TRANSPOSE   = 0x09,  // in-place transpose of a SQUARE tile — enables Q·Kᵀ
-        REDUCE_MAX  = 0x0A,  // REDUCE mode: max instead of sum — softmax stability
-        EXP_SUB     = 0x0B,  // SCALAR_ALU: exp((tile − scalar)/T) — softmax numerator
-        SCALAR_DIV  = 0x0C,  // SCALAR_ALU: tile × 127 / scalar — softmax normalise
-        CAUSAL_MASK = 0x0D,  // write MASKED sentinel above the diagonal — causal attention
-        REDUCE_SUMSQ= 0x0E,  // REDUCE mode: sum of x² accumulated in INT32 — RMSNorm
-        RMS_SCALE   = 0x0F,  // SCALAR_ALU: tile × C / sqrt(scalar), C in dram_addr — RMSNorm
-        RESCALE     = 0x11,  // EXEC_ALU: convert an INT8 tile from one scale to another.
+        NONE         = 0x00,  // pass-through
+        RELU         = 0x01,  // max(0, x) — post-GEMM clamp
+        INT8_QUANT   = 0x02,  // scale and narrow INT32 accumulator to INT8
+        SILU         = 0x03,  // sigmoid(x)×x (Swish) — SwiGLU gate activation
+        SQUARE       = 0x04,  // x² element-wise — RMSNorm step 1
+        RSQRT        = 0x05,  // 1/√x element-wise — RMSNorm step 3
+        ELEMWISE_MUL = 0x06,  // tile_A × tile_B element-wise — SwiGLU: SiLU(gate)×up
+        SCALAR_ADD   = 0x07,  // add scalar from SRAM to every element — RMSNorm: mean(x²)+ε
+        ELEMWISE_ADD = 0x08,  // tile_A + tile_B element-wise — transformer residuals
+        TRANSPOSE    = 0x09,  // in-place transpose of a SQUARE tile — enables Q·Kᵀ
+        REDUCE_MAX   = 0x0A,  // REDUCE mode: max instead of sum — softmax stability
+        EXP_SUB      = 0x0B,  // SCALAR_ALU: exp((tile − scalar)/T) — softmax numerator
+        SCALAR_DIV   = 0x0C,  // SCALAR_ALU: tile × 127 / scalar — softmax normalise
+        CAUSAL_MASK  = 0x0D,  // write MASKED sentinel above the diagonal — causal attention
+        REDUCE_SUMSQ = 0x0E,  // REDUCE mode: sum of x² accumulated in INT32 — RMSNorm
+        RMS_SCALE    = 0x0F,  // SCALAR_ALU: tile × C / sqrt(scalar), C in dram_addr — RMSNorm
+        RESCALE      = 0x11,  // EXEC_ALU: convert an INT8 tile from one scale to another.
                              // out[i] = clamp8((tile[i] * mant) >> shift), with mant in
                              // bits 7:0 of dram_addr and shift in bits 15:8. Needed because
                              // an INT8 buffer's scale is a real quantity, not a power of
@@ -69,7 +69,7 @@ public:
                              // scale_shift's power-of-two field cannot express. Without
                              // this, ELEMWISE_ADD silently adds two differently-scaled
                              // operands -- see the scale-bookkeeping section of the spec.
-        LUT         = 0x12,  // EXEC_ALU: out[i] = table[tile[i] + 128], with a 256-byte
+        LUT = 0x12,  // EXEC_ALU: out[i] = table[tile[i] + 128], with a 256-byte
                              // INT8 table at b_sram. The way a fixed-function unit
                              // evaluates a nonlinearity. Necessary because applying a
                              // nonlinear function to the CODE is not the same function:
@@ -86,7 +86,7 @@ public:
                               // dram_addr + the uint32 stored in SRAM at the 16-bit address held in
                               // the dim_k wire word (bits [15:0]: dim_k | c_slot<<8 | dram_hi<<12).
                               // Indirect transfers therefore address < 4 GB (dram_hi is the pointer).
-        PERCHAN_QUANT=0x10,  // EXEC_ALU: INT32 accumulator → INT8 with a PER-OUTPUT-CHANNEL
+        PERCHAN_QUANT = 0x10,  // EXEC_ALU: INT32 accumulator → INT8 with a PER-OUTPUT-CHANNEL
                              // scale. Per-tensor INT8 weights are not sufficient for a real
                              // LLM: measured on Qwen3-0.6B, one scale per tensor drives the
                              // hidden state to ANTI-correlation with ground truth by layer 27
@@ -112,7 +112,7 @@ public:
         // the compiler is proven, and anything still wrong in the INT8 path is
         // quantisation. Floats carry their own exponent, so the scale-
         // bookkeeping mistakes the INT8 path is prone to cannot occur here.
-        FP32  = 3,
+        FP32 = 3,
         // ISA v1.6 (wire value 4, needs the third dtype bit at dim_m[15]):
         // mixed-precision COMPUTE_GEMM only -- A is FP32, B is BF16 (2 bytes
         // per element, widened exactly to FP32 on read), C and the
@@ -133,9 +133,7 @@ public:
     };
 
     // Bytes per element for a given width.
-    static constexpr uint32_t dtype_bytes(DType d) {
-        return d == DType::INT8 ? 1u : (d == DType::INT16 ? 2u : 4u);
-    }
+    static constexpr uint32_t dtype_bytes(DType d) { return d == DType::INT8 ? 1u : (d == DType::INT16 ? 2u : 4u); }
 
     static constexpr bool dtype_is_float(DType d) { return d == DType::FP32; }
 
@@ -161,32 +159,32 @@ public:
     //   c_slot      — bits 11:8 of the dim_k wire word; destination C-buffer slot (0–15)
     //   dram_hi     — v1.6, bits 15:12 of the dim_k wire word; DRAM address bits 35:32
     struct DecodedInstruction {
-        Opcode         opcode;
-        uint8_t        dep_id;      // 4-bit dependency tag for WAIT_SYNC barriers
-        uint32_t       dram_addr;   // 32-bit system DRAM pointer (full 4 GB range)
-        uint16_t       sram_addr;   // 16-bit NPU scratchpad offset
+        Opcode opcode;
+        uint8_t dep_id;      // 4-bit dependency tag for WAIT_SYNC barriers
+        uint32_t dram_addr;   // 32-bit system DRAM pointer (full 4 GB range)
+        uint16_t sram_addr;   // 16-bit NPU scratchpad offset
         // ── Params sub-fields ────────────────────────────────────────────────
-        uint8_t        dim_m;       // tile rows   (wire bits 7:0 of dim_m field)
-        uint16_t       dim_n;       // tile columns (full 16-bit wire field)
-        uint8_t        dim_k;       // tile depth  (wire bits 7:0 of dim_k field)
-        uint16_t       stride;      // memory stride between rows
+        uint8_t dim_m;       // tile rows   (wire bits 7:0 of dim_m field)
+        uint16_t dim_n;       // tile columns (full 16-bit wire field)
+        uint8_t dim_k;       // tile depth  (wire bits 7:0 of dim_k field)
+        uint16_t stride;      // memory stride between rows
         ActivationMode activation;
         // ── ISA v1.5 sub-fields (zero → v1 semantics) ────────────────────────
-        bool           accumulate;  // do not zero C before GEMM; add into existing
-        uint8_t        scale_shift; // INT32→INT8 shift amount (replaces fixed >>7)
-        uint8_t        c_slot;      // C-buffer destination slot index
+        bool accumulate;  // do not zero C before GEMM; add into existing
+        uint8_t scale_shift; // INT32→INT8 shift amount (replaces fixed >>7)
+        uint8_t c_slot;      // C-buffer destination slot index
         // ISA v1.6: dram_addr bits 35:32 (dim_k wire bits 15:12). Zero in every
         // earlier encoding, so addresses stay 32-bit there. LOAD_TILE and
         // STORE_TILE use dram_addr | dram_hi<<32 (a 36-bit, 64 GB space); other
         // opcodes use dram_addr as a 32-bit immediate and ignore this field.
-        uint8_t        dram_hi;
+        uint8_t dram_hi;
         // Element width of the operand tile. INT8 is the default and the only
         // width the ISA originally had; the residual stream needs INT16
         // because it accumulates across 28 layers and carries Qwen3's massive
         // activation channels (2610 against a median of 0.065 at layer 2),
         // which an INT8 buffer cannot hold -- measured, an INT8 residual costs
         // 2 of 8 prompts against a 16-bit one.
-        DType          dtype;
+        DType dtype;
     };
 
     // Decode a raw 128-bit word into named fields.
@@ -203,7 +201,7 @@ public:
 
 private:
     // Validate and convert a 4-bit opcode value; throw on unknown values.
-    static Opcode         parse_opcode(uint8_t bits);
+    static Opcode parse_opcode(uint8_t bits);
     // Validate and convert an 8-bit activation value; throw on unknown values.
     static ActivationMode parse_activation(uint8_t bits);
 };

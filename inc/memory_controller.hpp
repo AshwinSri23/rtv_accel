@@ -65,15 +65,13 @@ public:
     //                (equals the full matrix column count for INT8)
     // Adds dram_latency + rows*cols to the cycle counter.
     // Throws std::out_of_range on any out-of-bounds access.
-    void load_tile(uint64_t dram_addr, uint16_t sram_addr,
-                   uint16_t rows, uint16_t cols, uint16_t stride);
+    void load_tile(uint64_t dram_addr, uint16_t sram_addr, uint16_t rows, uint16_t cols, uint16_t stride);
 
     // Copy a rows×cols tile from SRAM back to DRAM.
     // Inverse of load_tile; stride has the same meaning.
     // Adds dram_latency + rows*cols to the cycle counter.
     // Throws std::out_of_range on any out-of-bounds access.
-    void store_tile(uint16_t sram_addr, uint64_t dram_addr,
-                    uint16_t rows, uint16_t cols, uint16_t stride);
+    void store_tile(uint16_t sram_addr, uint64_t dram_addr, uint16_t rows, uint16_t cols, uint16_t stride);
 
     // ── Direct SRAM access for the PE array ──────────────────────────────────
 
@@ -81,7 +79,7 @@ public:
     // The PE array uses this to read inputs and write outputs directly,
     // avoiding a copy through the tile-transfer path.
     // Throws std::out_of_range if offset >= SRAM_BYTES.
-          uint8_t* sram_ptr(uint16_t offset);
+    uint8_t* sram_ptr(uint16_t offset);
     const uint8_t* sram_ptr(uint16_t offset) const;
 
     // ── Cycle counter ─────────────────────────────────────────────────────────
@@ -93,8 +91,8 @@ public:
     void reset_cycles();
 
 private:
-    std::vector<uint8_t>            _dram;
+    std::vector<uint8_t> _dram;
     std::array<uint8_t, SRAM_BYTES> _sram{};
-    uint64_t                        _cycles      = 0;
-    uint32_t                        _dram_latency;
+    uint64_t _cycles = 0;
+    uint32_t _dram_latency;
 };

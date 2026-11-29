@@ -1,0 +1,17 @@
+# C++ style for src/, inc/ and tests/. CI checks it (clang-format --dry-run --Werror); fix with:
+#   clang-format -i src/*.cpp inc/*.hpp tests/*.cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+PointerAlignment: Left
+SortIncludes: Never
+ReflowComments: false
+AlignTrailingComments:
+  Kind: Leave
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortLoopsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Always
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: Inline
+AccessModifierOffset: -4
+AlignConsecutiveAssignments: Consecutive

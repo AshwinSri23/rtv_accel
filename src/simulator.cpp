@@ -38,59 +38,60 @@ static uint16_t c_slot_addr(uint8_t c_slot) {
 
 // ── Minimal JSON key search ────────────────────────────────────────────────────
 // Reads one integer value from a JSON file without a library dependency.
-static uint32_t json_read_uint(const std::string& path, const std::string& key,
-                               uint32_t default_val)
-{
+static uint32_t json_read_uint(const std::string& path, const std::string& key, uint32_t default_val) {
     std::ifstream f(path);
     if (!f.is_open()) return default_val;
 
     std::string content((std::istreambuf_iterator<char>(f)), {});
     const std::string needle = "\"" + key + "\"";
-    auto pos = content.find(needle);
+    auto pos                 = content.find(needle);
     if (pos == std::string::npos) return default_val;
 
     pos = content.find(':', pos + needle.size());
     if (pos == std::string::npos) return default_val;
 
     while (++pos < content.size() &&
-           (content[pos] == ' ' || content[pos] == '\t' ||
-            content[pos] == '\n' || content[pos] == '\r')) {}
+           (content[pos] == ' ' || content[pos] == '\t' || content[pos] == '\n' || content[pos] == '\r')) {}
 
-    try { return static_cast<uint32_t>(std::stoul(content.substr(pos))); }
-    catch (...) { return default_val; }
+    try {
+        return static_cast<uint32_t>(std::stoul(content.substr(pos)));
+    } catch (...) { return default_val; }
 }
 
 // ── Entry point ───────────────────────────────────────────────────────────────
 
 static constexpr std::size_t SRAM_BYTES_LIMIT = 64 * 1024;   // simulated SRAM size
 
-int main(int argc, char* argv[])
-{
+int main(int argc, char* argv[]) {
     if (argc < 2) {
         std::fprintf(stderr,
-            "Usage: %s <program.bin|--serve> [hal_config.json] [dram_mb] [options]\n"
-            "\n"
-            "  program.bin     — binary instruction stream from npu_compiler.py\n"
-            "  hal_config.json — hardware profile (default: toolchain/hal_config.json)\n"
-            "  dram_mb         — simulated DRAM size in MiB (default: 32)\n"
-            "\n"
-            "Options (required for end-to-end numeric verification — without them\n"
-            "DRAM is zero-initialised and every result is trivially zero):\n"
-            "  --dram-image FILE      preload DRAM from FILE, starting at address 0\n"
-            "  --dump ADDR:LEN:FILE   after execution, write DRAM[ADDR, ADDR+LEN) to FILE\n"
-            "                         (ADDR/LEN accept 0x-prefixed hex; repeatable)\n",
-            argv[0]);
+                     "Usage: %s <program.bin|--serve> [hal_config.json] [dram_mb] [options]\n"
+                     "\n"
+                     "  program.bin     — binary instruction stream from npu_compiler.py\n"
+                     "  hal_config.json — hardware profile (default: toolchain/hal_config.json)\n"
+                     "  dram_mb         — simulated DRAM size in MiB (default: 32)\n"
+                     "\n"
+                     "Options (required for end-to-end numeric verification — without them\n"
+                     "DRAM is zero-initialised and every result is trivially zero):\n"
+                     "  --dram-image FILE      preload DRAM from FILE, starting at address 0\n"
+                     "  --dump ADDR:LEN:FILE   after execution, write DRAM[ADDR, ADDR+LEN) to FILE\n"
+                     "                         (ADDR/LEN accept 0x-prefixed hex; repeatable)\n",
+                     argv[0]);
         return 1;
     }
 
-    const std::string bin_path    = argv[1];
+    const std::string bin_path = argv[1];
     // --serve: a persistent session. DRAM (and the loaded weights in it) stays
     // resident while programs are submitted over stdin; see the serve loop below.
-    const bool        serve       = (bin_path == "--serve");
-    std::string       config_path = "toolchain/hal_config.json";
-    std::size_t       dram_mb     = 32;
-    std::string       dram_image;
-    struct DumpSpec { uint64_t addr; std::size_t len; std::string path; };
+    const bool serve        = (bin_path == "--serve");
+    std::string config_path = "toolchain/hal_config.json";
+    std::size_t dram_mb     = 32;
+    std::string dram_image;
+    struct DumpSpec {
+        uint64_t addr;
+        std::size_t len;
+        std::string path;
+    };
     std::vector<DumpSpec> dumps;
 
     // Positional args 2 and 3 stay supported for backward compatibility; any
@@ -98,12 +99,12 @@ int main(int argc, char* argv[])
     {
         int i = 2;
         for (; i < argc && std::string(argv[i]).rfind("--", 0) != 0; ++i) {
-            if      (i == 2) config_path = argv[i];
-            else if (i == 3) dram_mb     = std::stoul(argv[i]);
+            if (i == 2) config_path = argv[i];
+            else if (i == 3) dram_mb = std::stoul(argv[i]);
         }
         for (; i < argc; ++i) {
             const std::string flag = argv[i];
-            auto next = [&](const char* what) -> std::string {
+            auto next              = [&](const char* what) -> std::string {
                 if (i + 1 >= argc) {
                     std::fprintf(stderr, "error: %s needs a value\n", what);
                     std::exit(1);
@@ -115,17 +116,15 @@ int main(int argc, char* argv[])
             } else if (flag == "--dump") {
                 // ADDR:LEN:FILE
                 const std::string spec = next("--dump");
-                const auto c1 = spec.find(':');
-                const auto c2 = spec.find(':', c1 == std::string::npos ? c1 : c1 + 1);
+                const auto c1          = spec.find(':');
+                const auto c2          = spec.find(':', c1 == std::string::npos ? c1 : c1 + 1);
                 if (c1 == std::string::npos || c2 == std::string::npos) {
-                    std::fprintf(stderr, "error: --dump wants ADDR:LEN:FILE, got '%s'\n",
-                                 spec.c_str());
+                    std::fprintf(stderr, "error: --dump wants ADDR:LEN:FILE, got '%s'\n", spec.c_str());
                     return 1;
                 }
                 dumps.push_back({
                     static_cast<uint64_t>(std::stoul(spec.substr(0, c1), nullptr, 0)),
-                    static_cast<std::size_t>(std::stoul(spec.substr(c1 + 1, c2 - c1 - 1),
-                                                        nullptr, 0)),
+                    static_cast<std::size_t>(std::stoul(spec.substr(c1 + 1, c2 - c1 - 1), nullptr, 0)),
                     spec.substr(c2 + 1),
                 });
             } else {
@@ -136,15 +135,12 @@ int main(int argc, char* argv[])
     }
 
     // ── HAL config ────────────────────────────────────────────────────────────
-    const uint32_t dram_latency =
-        json_read_uint(config_path, "dram_latency_cycles", 120);
+    const uint32_t dram_latency = json_read_uint(config_path, "dram_latency_cycles", 120);
     // Bytes the single shared DMA engine moves per cycle: an explicit
     // "dram_bytes_per_cycle" if the config sets one, else the bus width the
     // config already declares (bus_width_bits / 8; 128 bits = 16 B/cycle).
-    const uint32_t bus_bytes = std::max<uint32_t>(
-        1, json_read_uint(config_path, "bus_width_bits", 128) / 8);
-    const uint32_t dma_bpc = std::max<uint32_t>(
-        1, json_read_uint(config_path, "dram_bytes_per_cycle", bus_bytes));
+    const uint32_t bus_bytes = std::max<uint32_t>(1, json_read_uint(config_path, "bus_width_bits", 128) / 8);
+    const uint32_t dma_bpc   = std::max<uint32_t>(1, json_read_uint(config_path, "dram_bytes_per_cycle", bus_bytes));
 
     // ── Load instruction stream ───────────────────────────────────────────────
     InstructionDispatcher disp;
@@ -156,11 +152,10 @@ int main(int argc, char* argv[])
     }
 
     const std::size_t n_instr = disp.instruction_count();
-    std::printf("program  : %s\n",   bin_path.c_str());
-    std::printf("config   : %s\n",   config_path.c_str());
-    std::printf("instrs   : %zu\n",  n_instr);
-    std::printf("dram     : %zu MiB  (latency %u cycles, %u B/cycle shared DMA)\n",
-                dram_mb, dram_latency, dma_bpc);
+    std::printf("program  : %s\n", bin_path.c_str());
+    std::printf("config   : %s\n", config_path.c_str());
+    std::printf("instrs   : %zu\n", n_instr);
+    std::printf("dram     : %zu MiB  (latency %u cycles, %u B/cycle shared DMA)\n", dram_mb, dram_latency, dma_bpc);
 
     // ── Hardware models ───────────────────────────────────────────────────────
     MemoryController mem(dram_latency);
@@ -181,9 +176,7 @@ int main(int argc, char* argv[])
         const size_t img_bytes = static_cast<size_t>(img.tellg());
         img.seekg(0);
         if (img_bytes > dram_mb * 1024 * 1024) {
-            std::fprintf(stderr,
-                "error: --dram-image is %zu bytes but DRAM is only %zu MiB\n",
-                img_bytes, dram_mb);
+            std::fprintf(stderr, "error: --dram-image is %zu bytes but DRAM is only %zu MiB\n", img_bytes, dram_mb);
             return 1;
         }
         try {
@@ -202,12 +195,9 @@ int main(int argc, char* argv[])
     PEArray pe;
     // BF16W is a COMPUTE_GEMM-only dtype; fail loudly rather than misread data.
     auto reject_bf16w = [](const Decoder::DecodedInstruction& d) {
-        if (d.dtype == Decoder::DType::BF16W)
-            throw std::runtime_error("dtype BF16W is only valid on COMPUTE_GEMM");
-        if (d.dtype == Decoder::DType::INT8W)
-            throw std::runtime_error("dtype INT8W is only valid on COMPUTE_GEMM");
-        if (d.dtype == Decoder::DType::INT4W)
-            throw std::runtime_error("dtype INT4W is only valid on COMPUTE_GEMM");
+        if (d.dtype == Decoder::DType::BF16W) throw std::runtime_error("dtype BF16W is only valid on COMPUTE_GEMM");
+        if (d.dtype == Decoder::DType::INT8W) throw std::runtime_error("dtype INT8W is only valid on COMPUTE_GEMM");
+        if (d.dtype == Decoder::DType::INT4W) throw std::runtime_error("dtype INT4W is only valid on COMPUTE_GEMM");
     };
     // LOAD/STORE address: 32 low bits from dram_addr, bits 35:32 from dram_hi.
     auto dram_addr36 = [&](const Decoder::DecodedInstruction& d) -> uint64_t {
@@ -243,8 +233,8 @@ int main(int argc, char* argv[])
     // fixed DRAM latency overlaps between requests. Without this, any number
     // of in-flight loads completed independently, which no real engine does
     // and which made deep prefetch look free.
-    uint64_t dma_free = 0;
-    auto xfer_cycles = [&](uint64_t bytes) { return (bytes + dma_bpc - 1) / dma_bpc; };
+    uint64_t dma_free      = 0;
+    auto xfer_cycles       = [&](uint64_t bytes) { return (bytes + dma_bpc - 1) / dma_bpc; };
     uint64_t serial_cycles = 0;
 
     // ── Opcode counters ───────────────────────────────────────────────────────
@@ -262,9 +252,8 @@ int main(int argc, char* argv[])
 
         const uint64_t xfer  = xfer_cycles(static_cast<uint64_t>(d.dim_m) * d.dim_n);
         const uint64_t start = std::max(sim_clock, dma_free);
-        dma_free = start + xfer;
-        if (d.dep_id < 16)
-            dep_done[d.dep_id] = start + xfer + dram_latency;
+        dma_free             = start + xfer;
+        if (d.dep_id < 16) dep_done[d.dep_id] = start + xfer + dram_latency;
 
         serial_cycles += dram_latency + xfer;
         ++cnt[1];
@@ -278,8 +267,8 @@ int main(int argc, char* argv[])
 
         const uint64_t xfer  = xfer_cycles(static_cast<uint64_t>(d.dim_m) * d.dim_n);
         const uint64_t start = std::max(sim_clock, dma_free);
-        dma_free  = start + xfer;
-        sim_clock = start + xfer + dram_latency;   // blocking; waits its turn
+        dma_free             = start + xfer;
+        sim_clock            = start + xfer + dram_latency;   // blocking; waits its turn
         serial_cycles += dram_latency + xfer;
         ++cnt[2];
     });
@@ -308,23 +297,18 @@ int main(int argc, char* argv[])
     // per K-reduction step, so for K=16 steps and M output rows:
     //   throughput ≈ M × N cycles (= M rows × 1 row/cycle, 16 columns wide)
     disp.on(Decoder::Opcode::COMPUTE_GEMM, [&](const Decoder::DecodedInstruction& d) {
-        const uint16_t b_sram = d.stride ? static_cast<uint16_t>(d.stride)
-                                         : SRAM_WEIGHT_BASE;
-        const uint16_t c_sram = c_slot_addr(d.c_slot);
-        const uint8_t  scale_shift = d.scale_shift ? d.scale_shift : 7;
+        const uint16_t b_sram     = d.stride ? static_cast<uint16_t>(d.stride) : SRAM_WEIGHT_BASE;
+        const uint16_t c_sram     = c_slot_addr(d.c_slot);
+        const uint8_t scale_shift = d.scale_shift ? d.scale_shift : 7;
         pe.compute_gemm(mem,
                         d.sram_addr,       // A: input zone
                         b_sram,            // B: weight slot (from stride field)
                         c_sram,            // C: ISA v1.5 c_slot-addressed output
-                        d.dim_m, d.dim_n, d.dim_k,
-                        d.activation,
-                        d.accumulate,
-                        scale_shift,
-                        d.dtype,
+                        d.dim_m, d.dim_n, d.dim_k, d.activation, d.accumulate, scale_shift, d.dtype,
                         static_cast<uint16_t>(d.dram_addr));   // INT4W scale-row SRAM address
 
         const uint64_t cost = static_cast<uint64_t>(d.dim_m) * d.dim_n;
-        sim_clock    += cost;
+        sim_clock += cost;
         serial_cycles += cost;
         ++cnt[3];
     });
@@ -336,11 +320,11 @@ int main(int argc, char* argv[])
         // dram_addr doubles as an immediate-operand field for EXEC_ALU modes
         // that need a constant rather than an SRAM address (RESCALE's
         // mantissa/shift), the same way SCALAR_ALU RMS_SCALE already uses it.
-        pe.exec_alu(mem, d.sram_addr, d.dim_m, d.dim_n, d.activation,
-                    static_cast<uint16_t>(d.stride), d.dram_addr, d.dtype);
+        pe.exec_alu(mem, d.sram_addr, d.dim_m, d.dim_n, d.activation, static_cast<uint16_t>(d.stride), d.dram_addr,
+                    d.dtype);
 
         const uint64_t cost = static_cast<uint64_t>(d.dim_m) * d.dim_n;
-        sim_clock    += cost;
+        sim_clock += cost;
         serial_cycles += cost;
         ++cnt[4];
     });
@@ -350,8 +334,7 @@ int main(int argc, char* argv[])
     // "manifest": if the DMA finished during a prior COMPUTE_GEMM, the stall
     // is zero; otherwise we pay the remaining latency.
     disp.on(Decoder::Opcode::WAIT_SYNC, [&](const Decoder::DecodedInstruction& d) {
-        if (d.dep_id < 16 && dep_done[d.dep_id] > sim_clock)
-            sim_clock = dep_done[d.dep_id];
+        if (d.dep_id < 16 && dep_done[d.dep_id] > sim_clock) sim_clock = dep_done[d.dep_id];
         ++cnt[5];
     });
 
@@ -368,15 +351,13 @@ int main(int argc, char* argv[])
     // otherwise (e.g. RMSNorm on a tile sitting in the output zone).
     disp.on(Decoder::Opcode::REDUCE, [&](const Decoder::DecodedInstruction& d) {
         reject_bf16w(d);
-        const uint16_t tile_sram = d.stride ? static_cast<uint16_t>(d.stride)
-                                            : SRAM_INPUT_BASE;
+        const uint16_t tile_sram = d.stride ? static_cast<uint16_t>(d.stride) : SRAM_INPUT_BASE;
         if (d.activation == Decoder::ActivationMode::REDUCE_ARGMAX) {
             // ISA v1.7: index of the FIRST maximum over a dim_m x dim_n FP32 tile (row-major),
             // times an immediate byte multiplier (dram_addr, 1 if 0), as a uint32 at sram_addr.
             // This is the missing half of data-dependent addressing: REDUCE_MAX yields the value
             // but not where it was; INDIRECT_ADDR then uses this word as a DRAM offset.
-            if (d.dtype != Decoder::DType::FP32)
-                throw std::runtime_error("REDUCE_ARGMAX is FP32-only");
+            if (d.dtype != Decoder::DType::FP32) throw std::runtime_error("REDUCE_ARGMAX is FP32-only");
             const std::size_t n = static_cast<std::size_t>(d.dim_m) * d.dim_n;
             if (n == 0 || static_cast<std::size_t>(tile_sram) + n * 4 > SRAM_BYTES_LIMIT)
                 throw std::runtime_error("REDUCE_ARGMAX: tile out of SRAM range");
@@ -395,11 +376,10 @@ int main(int argc, char* argv[])
         }
         // d.accumulate lets a reduction span more tiles than one: RMSNorm's
         // scale is a sum over a whole row, which is wider than a single tile.
-        pe.reduce(mem, tile_sram, d.sram_addr, d.dim_m, d.dim_n,
-                  d.accumulate, d.activation, d.dtype);
+        pe.reduce(mem, tile_sram, d.sram_addr, d.dim_m, d.dim_n, d.accumulate, d.activation, d.dtype);
 
         const uint64_t cost = static_cast<uint64_t>(d.dim_m) * d.dim_n;
-        sim_clock    += cost;
+        sim_clock += cost;
         serial_cycles += cost;
         ++cnt[6];
     });
@@ -430,12 +410,10 @@ int main(int argc, char* argv[])
         //   sram_addr = the 4-byte INT32 scalar
         //   stride    = the tile the scalar is applied to
         // dram_addr carries RMS_SCALE's numerator constant; unused otherwise.
-        pe.scalar_alu(mem, d.sram_addr,
-                      static_cast<uint16_t>(d.stride),
-                      d.dim_m, d.dim_n,
-                      d.activation, d.dram_addr, d.dtype);
+        pe.scalar_alu(mem, d.sram_addr, static_cast<uint16_t>(d.stride), d.dim_m, d.dim_n, d.activation, d.dram_addr,
+                      d.dtype);
 
-        sim_clock    += 4;
+        sim_clock += 4;
         serial_cycles += 4;
         ++cnt[7];
     });
@@ -465,10 +443,8 @@ int main(int argc, char* argv[])
                     in >> addr_s >> file;
                     std::ifstream f(file, std::ios::binary);
                     if (!f) throw std::runtime_error("cannot open " + file);
-                    const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)),
-                                                  std::istreambuf_iterator<char>());
-                    mem.write_dram(static_cast<uint64_t>(std::stoull(addr_s, nullptr, 0)),
-                                   b.data(), b.size());
+                    const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+                    mem.write_dram(static_cast<uint64_t>(std::stoull(addr_s, nullptr, 0)), b.data(), b.size());
                     std::printf("OK wrote=%zu\n", b.size());
                 } else if (cmd == "RUN") {
                     std::string prog;
@@ -478,11 +454,14 @@ int main(int argc, char* argv[])
                         const auto c1 = spec.find(':'), c2 = spec.find(':', c1 + 1);
                         if (c1 == std::string::npos || c2 == std::string::npos)
                             throw std::runtime_error("bad dump spec " + spec);
-                        ds.push_back({static_cast<uint64_t>(std::stoull(spec.substr(0, c1), nullptr, 0)),
-                                      static_cast<std::size_t>(std::stoull(spec.substr(c1 + 1, c2 - c1 - 1), nullptr, 0)),
-                                      spec.substr(c2 + 1)});
+                        ds.push_back(
+                            {static_cast<uint64_t>(std::stoull(spec.substr(0, c1), nullptr, 0)),
+                             static_cast<std::size_t>(std::stoull(spec.substr(c1 + 1, c2 - c1 - 1), nullptr, 0)),
+                             spec.substr(c2 + 1)});
                     }
-                    sim_clock = 0; serial_cycles = 0; dma_free = 0;
+                    sim_clock     = 0;
+                    serial_cycles = 0;
+                    dma_free      = 0;
                     std::fill(std::begin(dep_done), std::end(dep_done), 0);
                     std::fill(std::begin(cnt), std::end(cnt), 0);
                     disp.load_binary(prog);
@@ -491,8 +470,7 @@ int main(int argc, char* argv[])
                         std::vector<uint8_t> buf(d.len);
                         mem.read_dram(d.addr, buf.data(), buf.size());
                         std::ofstream out(d.path, std::ios::binary | std::ios::trunc);
-                        out.write(reinterpret_cast<const char*>(buf.data()),
-                                  static_cast<std::streamsize>(buf.size()));
+                        out.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(buf.size()));
                         if (!out) throw std::runtime_error("write failed: " + d.path);
                     }
                     std::printf("OK instrs=%zu serial=%llu db=%llu\n", disp.instruction_count(),
@@ -500,9 +478,7 @@ int main(int argc, char* argv[])
                 } else {
                     throw std::runtime_error("unknown command " + cmd);
                 }
-            } catch (const std::exception& e) {
-                std::printf("ERR %s\n", e.what());
-            }
+            } catch (const std::exception& e) { std::printf("ERR %s\n", e.what()); }
         }
         return 0;
     }
@@ -532,8 +508,7 @@ int main(int argc, char* argv[])
             std::fprintf(stderr, "error: cannot write --dump file %s\n", d.path.c_str());
             return 1;
         }
-        out.write(reinterpret_cast<const char*>(buf.data()),
-                  static_cast<std::streamsize>(buf.size()));
+        out.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(buf.size()));
         // write() doesn't throw on failure -- it just sets the stream's
         // failbit, which nothing here checked before. A full disk/tmpfs
         // (this project's own callers round-trip DRAM images through
@@ -545,16 +520,14 @@ int main(int argc, char* argv[])
         // 28-layer scale: /tmp filled up mid-run and this line is the
         // only place that would have caught it before the caller did).
         if (!out) {
-            std::fprintf(stderr,
-                "error: write to --dump file %s failed (disk/tmpfs full?)\n",
-                d.path.c_str());
+            std::fprintf(stderr, "error: write to --dump file %s failed (disk/tmpfs full?)\n", d.path.c_str());
             return 1;
         }
         std::printf("dumped   : 0x%08llX +%zu -> %s\n", static_cast<unsigned long long>(d.addr), d.len, d.path.c_str());
     }
 
     // ── Results ───────────────────────────────────────────────────────────────
-    const uint64_t total = cnt[1]+cnt[2]+cnt[3]+cnt[4]+cnt[5]+cnt[6]+cnt[7];
+    const uint64_t total = cnt[1] + cnt[2] + cnt[3] + cnt[4] + cnt[5] + cnt[6] + cnt[7];
 
     std::printf("\n── results ──────────────────────────────────────────────────\n");
     std::printf("  LOAD_TILE    %6llu\n", (unsigned long long)cnt[1]);
@@ -567,13 +540,10 @@ int main(int argc, char* argv[])
     std::printf("  ──────────────────────────────────────────────────────────\n");
     std::printf("  total instrs %6llu\n", (unsigned long long)total);
     std::printf("\n── cycle estimates ──────────────────────────────────────────\n");
-    std::printf("  serial      %8llu  (no overlap; DMA always blocks)\n",
-                (unsigned long long)serial_cycles);
-    std::printf("  db          %8llu  (double-buffered; DMA overlaps GEMM)\n",
-                (unsigned long long)sim_clock);
+    std::printf("  serial      %8llu  (no overlap; DMA always blocks)\n", (unsigned long long)serial_cycles);
+    std::printf("  db          %8llu  (double-buffered; DMA overlaps GEMM)\n", (unsigned long long)sim_clock);
     if (sim_clock > 0 && serial_cycles >= sim_clock) {
-        const double speedup = static_cast<double>(serial_cycles) /
-                               static_cast<double>(sim_clock);
+        const double speedup = static_cast<double>(serial_cycles) / static_cast<double>(sim_clock);
         std::printf("  speedup     %8.2fx\n", speedup);
     }
 

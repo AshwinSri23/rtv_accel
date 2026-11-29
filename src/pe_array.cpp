@@ -54,15 +54,9 @@ static bool row_is_zero(const float* row, uint16_t K) {
 
 // ─── COMPUTE_GEMM ─────────────────────────────────────────────────────────────
 
-void PEArray::compute_gemm(MemoryController& mem,
-                           uint16_t a_sram, uint16_t b_sram, uint16_t c_sram,
-                           uint16_t M, uint16_t N, uint16_t K,
-                           Decoder::ActivationMode activation,
-                           bool accumulate,
-                           uint8_t scale_shift,
-                           Decoder::DType dtype,
-                           uint16_t aux_sram)
-{
+void PEArray::compute_gemm(MemoryController& mem, uint16_t a_sram, uint16_t b_sram, uint16_t c_sram, uint16_t M,
+                           uint16_t N, uint16_t K, Decoder::ActivationMode activation, bool accumulate,
+                           uint8_t scale_shift, Decoder::DType dtype, uint16_t aux_sram) {
     if (dtype == Decoder::DType::INT4W) {
         // Weight-only INT4 with per-(group, output column) scales. B is packed two signed
         // 4-bit values per byte, row-major: element (k, j) is the low nibble of byte
@@ -78,12 +72,11 @@ void PEArray::compute_gemm(MemoryController& mem,
         check_sram(b_sram, nb, "compute_gemm B (int4 packed)");
         check_sram(aux_sram, static_cast<uint32_t>(N) * 4, "compute_gemm INT4W scale row");
         check_sram(c_sram, nc * 4, "compute_gemm C (fp32)");
-        const float*   Af = reinterpret_cast<const float*>(mem.sram_ptr(a_sram));
+        const float* Af   = reinterpret_cast<const float*>(mem.sram_ptr(a_sram));
         const uint8_t* Bp = reinterpret_cast<const uint8_t*>(mem.sram_ptr(b_sram));
-        const float*   Sf = reinterpret_cast<const float*>(mem.sram_ptr(aux_sram));
-        float*         Cf = reinterpret_cast<float*>(mem.sram_ptr(c_sram));
-        if (!accumulate)
-            std::memset(Cf, 0, static_cast<std::size_t>(nc) * sizeof(float));
+        const float* Sf   = reinterpret_cast<const float*>(mem.sram_ptr(aux_sram));
+        float* Cf         = reinterpret_cast<float*>(mem.sram_ptr(c_sram));
+        if (!accumulate) std::memset(Cf, 0, static_cast<std::size_t>(nc) * sizeof(float));
         for (uint16_t i = 0; i < M; ++i)
             for (uint16_t k = row_is_zero(Af + static_cast<std::size_t>(i) * K, K) ? K : 0; k < K; ++k) {
                 const float a = Af[i * K + k];
@@ -95,7 +88,7 @@ void PEArray::compute_gemm(MemoryController& mem,
                 // operations are exactly the scalar ones -- (float(q) * scale) first, then a * that, then +=,
                 // each separately rounded (no FMA is enabled) -- so the result is bit-identical to the loop below.
                 {
-                    const __m256 av = _mm256_set1_ps(a);
+                    const __m256 av      = _mm256_set1_ps(a);
                     const __m256i shifts = _mm256_setr_epi32(0, 4, 8, 12, 16, 20, 24, 28);
                     const __m256i lo4 = _mm256_set1_epi32(0xF), eight = _mm256_set1_epi32(8);
                     float* crow = Cf + static_cast<std::size_t>(i) * N;
@@ -104,7 +97,7 @@ void PEArray::compute_gemm(MemoryController& mem,
                         std::memcpy(&packed, Bp + ((static_cast<uint32_t>(k) * N + j) >> 1), 4);
                         __m256i q = _mm256_and_si256(
                             _mm256_srlv_epi32(_mm256_set1_epi32(static_cast<int>(packed)), shifts), lo4);
-                        q = _mm256_sub_epi32(_mm256_xor_si256(q, eight), eight);      // sign-extend the nibble
+                        q              = _mm256_sub_epi32(_mm256_xor_si256(q, eight), eight); // sign-extend the nibble
                         const __m256 w = _mm256_mul_ps(_mm256_cvtepi32_ps(q), _mm256_loadu_ps(Sf + j));
                         _mm256_storeu_ps(crow + j, _mm256_add_ps(_mm256_loadu_ps(crow + j), _mm256_mul_ps(av, w)));
                     }
@@ -113,8 +106,8 @@ void PEArray::compute_gemm(MemoryController& mem,
                 for (; j < N; ++j) {
                     const uint32_t idx = static_cast<uint32_t>(k) * N + j;
                     const uint8_t byte = Bp[idx >> 1];
-                    int q = (idx & 1) ? (byte >> 4) : (byte & 0xF);
-                    if (q >= 8) q -= 16;                       // sign-extend the nibble
+                    int q              = (idx & 1) ? (byte >> 4) : (byte & 0xF);
+                    if (q >= 8) q -= 16; // sign-extend the nibble
                     Cf[i * N + j] += a * (static_cast<float>(q) * Sf[j]);
                 }
             }
@@ -130,11 +123,10 @@ void PEArray::compute_gemm(MemoryController& mem,
         check_sram(a_sram, na * 4, "compute_gemm A (fp32)");
         check_sram(b_sram, nb * 2, "compute_gemm B (bf16)");
         check_sram(c_sram, nc * 4, "compute_gemm C (fp32)");
-        const float*    Af = reinterpret_cast<const float*>(mem.sram_ptr(a_sram));
+        const float* Af    = reinterpret_cast<const float*>(mem.sram_ptr(a_sram));
         const uint16_t* Bh = reinterpret_cast<const uint16_t*>(mem.sram_ptr(b_sram));
-        float*          Cf = reinterpret_cast<float*>(mem.sram_ptr(c_sram));
-        if (!accumulate)
-            std::memset(Cf, 0, static_cast<std::size_t>(nc) * sizeof(float));
+        float* Cf          = reinterpret_cast<float*>(mem.sram_ptr(c_sram));
+        if (!accumulate) std::memset(Cf, 0, static_cast<std::size_t>(nc) * sizeof(float));
         for (uint16_t i = 0; i < M; ++i)
             for (uint16_t k = row_is_zero(Af + static_cast<std::size_t>(i) * K, K) ? K : 0; k < K; ++k) {
                 const float a = Af[i * K + k];
@@ -159,17 +151,15 @@ void PEArray::compute_gemm(MemoryController& mem,
         check_sram(a_sram, na * 4, "compute_gemm A (fp32)");
         check_sram(b_sram, nb, "compute_gemm B (int8)");
         check_sram(c_sram, nc * 4, "compute_gemm C (fp32)");
-        const float*  Af = reinterpret_cast<const float*>(mem.sram_ptr(a_sram));
+        const float* Af  = reinterpret_cast<const float*>(mem.sram_ptr(a_sram));
         const int8_t* Bi = reinterpret_cast<const int8_t*>(mem.sram_ptr(b_sram));
-        float*        Cf = reinterpret_cast<float*>(mem.sram_ptr(c_sram));
-        if (!accumulate)
-            std::memset(Cf, 0, static_cast<std::size_t>(nc) * sizeof(float));
+        float* Cf        = reinterpret_cast<float*>(mem.sram_ptr(c_sram));
+        if (!accumulate) std::memset(Cf, 0, static_cast<std::size_t>(nc) * sizeof(float));
         for (uint16_t i = 0; i < M; ++i)
             for (uint16_t k = row_is_zero(Af + static_cast<std::size_t>(i) * K, K) ? K : 0; k < K; ++k) {
                 const float a = Af[i * K + k];
                 if (a == 0.0f) continue;
-                for (uint16_t j = 0; j < N; ++j)
-                    Cf[i * N + j] += a * static_cast<float>(Bi[k * N + j]);
+                for (uint16_t j = 0; j < N; ++j) Cf[i * N + j] += a * static_cast<float>(Bi[k * N + j]);
             }
         return;
     }
@@ -187,30 +177,27 @@ void PEArray::compute_gemm(MemoryController& mem,
         check_sram(c_sram, nc * 4, "compute_gemm C (fp32)");
         const float* Af = reinterpret_cast<const float*>(mem.sram_ptr(a_sram));
         const float* Bf = reinterpret_cast<const float*>(mem.sram_ptr(b_sram));
-        float*       Cf = reinterpret_cast<float*>(mem.sram_ptr(c_sram));
-        if (!accumulate)
-            std::memset(Cf, 0, static_cast<std::size_t>(nc) * sizeof(float));
+        float* Cf       = reinterpret_cast<float*>(mem.sram_ptr(c_sram));
+        if (!accumulate) std::memset(Cf, 0, static_cast<std::size_t>(nc) * sizeof(float));
         for (uint16_t i = 0; i < M; ++i)
             for (uint16_t k = row_is_zero(Af + static_cast<std::size_t>(i) * K, K) ? K : 0; k < K; ++k) {
                 const float a = Af[i * K + k];
                 if (a == 0.0f) continue;
-                for (uint16_t j = 0; j < N; ++j)
-                    Cf[i * N + j] += a * Bf[k * N + j];
+                for (uint16_t j = 0; j < N; ++j) Cf[i * N + j] += a * Bf[k * N + j];
             }
         return;
     }
 
-    check_sram(a_sram, static_cast<uint32_t>(M) * K,     "compute_gemm A");
-    check_sram(b_sram, static_cast<uint32_t>(K) * N,     "compute_gemm B");
+    check_sram(a_sram, static_cast<uint32_t>(M) * K, "compute_gemm A");
+    check_sram(b_sram, static_cast<uint32_t>(K) * N, "compute_gemm B");
     check_sram(c_sram, static_cast<uint32_t>(M) * N * 4, "compute_gemm C");
 
-    const int8_t*  A = reinterpret_cast<const int8_t*>(mem.sram_ptr(a_sram));
-    const int8_t*  B = reinterpret_cast<const int8_t*>(mem.sram_ptr(b_sram));
-          int32_t* C = reinterpret_cast<      int32_t*>(mem.sram_ptr(c_sram));
+    const int8_t* A = reinterpret_cast<const int8_t*>(mem.sram_ptr(a_sram));
+    const int8_t* B = reinterpret_cast<const int8_t*>(mem.sram_ptr(b_sram));
+    int32_t* C      = reinterpret_cast<int32_t*>(mem.sram_ptr(c_sram));
 
     // Zero accumulators only when not accumulating into an existing C tile.
-    if (!accumulate)
-        std::memset(C, 0, static_cast<std::size_t>(M) * N * sizeof(int32_t));
+    if (!accumulate) std::memset(C, 0, static_cast<std::size_t>(M) * N * sizeof(int32_t));
 
 #if defined(CHIP_SIM_USE_NEON)
     // Neon path using vdotq_s32 (FEAT_DotProd, available on Cortex-A76).
@@ -231,39 +218,34 @@ void PEArray::compute_gemm(MemoryController& mem,
     for (uint16_t m = 0; m < M; ++m) {
         for (uint16_t n4 = 0; n4 + 4 <= N; n4 += 4) {
             int32x4_t acc = vdupq_n_s32(0);
-            uint16_t k = 0;
+            uint16_t k    = 0;
             for (; k + 4 <= K; k += 4) {
                 // a: broadcast A[m][k..k+3] to all 4 lane-groups
                 int8_t a_buf[16];
                 for (int j = 0; j < 4; ++j)
-                    for (int ki = 0; ki < 4; ++ki)
-                        a_buf[j * 4 + ki] = A[m * K + k + ki];
+                    for (int ki = 0; ki < 4; ++ki) a_buf[j * 4 + ki] = A[m * K + k + ki];
 
                 // b: for each output column j, store B[k..k+3][n4+j] contiguously
                 int8_t b_buf[16];
                 for (int j = 0; j < 4; ++j)
-                    for (int ki = 0; ki < 4; ++ki)
-                        b_buf[j * 4 + ki] = B[(k + ki) * N + (n4 + j)];
+                    for (int ki = 0; ki < 4; ++ki) b_buf[j * 4 + ki] = B[(k + ki) * N + (n4 + j)];
 
                 int8x16_t a_vec = vld1q_s8(a_buf);
                 int8x16_t b_vec = vld1q_s8(b_buf);
-                acc = vdotq_s32(acc, a_vec, b_vec);
+                acc             = vdotq_s32(acc, a_vec, b_vec);
             }
             int32_t acc_arr[4];
             vst1q_s32(acc_arr, acc);
-            for (int c = 0; c < 4; ++c)
-                C[m * N + n4 + c] += acc_arr[c];
+            for (int c = 0; c < 4; ++c) C[m * N + n4 + c] += acc_arr[c];
             // Scalar tail for K values not divisible by 4
             for (; k < K; ++k)
                 for (int c = 0; c < 4; ++c)
-                    C[m * N + n4 + c] += static_cast<int32_t>(A[m * K + k])
-                                       * static_cast<int32_t>(B[k * N + n4 + c]);
+                    C[m * N + n4 + c] += static_cast<int32_t>(A[m * K + k]) * static_cast<int32_t>(B[k * N + n4 + c]);
         }
         // Scalar tail for N columns not covered by the n4 loop
         for (uint16_t n = (N / 4) * 4; n < N; ++n)
             for (uint16_t k = 0; k < K; ++k)
-                C[m * N + n] += static_cast<int32_t>(A[m * K + k])
-                              * static_cast<int32_t>(B[k * N + n]);
+                C[m * N + n] += static_cast<int32_t>(A[m * K + k]) * static_cast<int32_t>(B[k * N + n]);
     }
 #elif defined(CHIP_SIM_USE_AVX2)
     // AVX2 path. Eight output columns at a time: broadcast one A element and
@@ -284,38 +266,32 @@ void PEArray::compute_gemm(MemoryController& mem,
     for (uint16_t m = 0; m < M; ++m) {
         uint16_t n = 0;
         for (; n + 8 <= N; n += 8) {
-            __m256i acc = _mm256_loadu_si256(
-                reinterpret_cast<const __m256i*>(&C[m * N + n]));
+            __m256i acc = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(&C[m * N + n]));
             for (uint16_t k = 0; k < K; ++k) {
-                const __m128i b8 = _mm_loadl_epi64(
-                    reinterpret_cast<const __m128i*>(&B[k * N + n]));
+                const __m128i b8 = _mm_loadl_epi64(reinterpret_cast<const __m128i*>(&B[k * N + n]));
                 const __m256i b  = _mm256_cvtepi8_epi32(b8);
-                const __m256i a  = _mm256_set1_epi32(
-                    static_cast<int32_t>(A[m * K + k]));
-                acc = _mm256_add_epi32(acc, _mm256_mullo_epi32(a, b));
+                const __m256i a  = _mm256_set1_epi32(static_cast<int32_t>(A[m * K + k]));
+                acc              = _mm256_add_epi32(acc, _mm256_mullo_epi32(a, b));
             }
             _mm256_storeu_si256(reinterpret_cast<__m256i*>(&C[m * N + n]), acc);
         }
         // Scalar tail for the columns the 8-wide loop could not cover.
         for (; n < N; ++n)
             for (uint16_t k = 0; k < K; ++k)
-                C[m * N + n] += static_cast<int32_t>(A[m * K + k])
-                              * static_cast<int32_t>(B[k * N + n]);
+                C[m * N + n] += static_cast<int32_t>(A[m * K + k]) * static_cast<int32_t>(B[k * N + n]);
     }
 #else
     // Scalar reference: straightforward O(MNK) loop.
     for (uint16_t m = 0; m < M; ++m)
         for (uint16_t n = 0; n < N; ++n)
             for (uint16_t k = 0; k < K; ++k)
-                C[m * N + n] += static_cast<int32_t>(A[m * K + k])
-                              * static_cast<int32_t>(B[k * N + n]);
+                C[m * N + n] += static_cast<int32_t>(A[m * K + k]) * static_cast<int32_t>(B[k * N + n]);
 #endif
 
     // Post-GEMM activation applied element-wise to INT32 accumulators.
     const uint32_t elems = static_cast<uint32_t>(M) * N;
     switch (activation) {
-    case Decoder::ActivationMode::NONE:
-        break;
+    case Decoder::ActivationMode::NONE: break;
     case Decoder::ActivationMode::RELU:
         for (uint32_t i = 0; i < elems; ++i)
             if (C[i] < 0) C[i] = 0;
@@ -324,8 +300,7 @@ void PEArray::compute_gemm(MemoryController& mem,
         // Narrow INT32 → INT8 by right-shifting scale_shift bits and saturating.
         // v1.5: scale_shift is caller-supplied; v1 default is 7 (divide by 128).
         int8_t* out = reinterpret_cast<int8_t*>(C);
-        for (uint32_t i = 0; i < elems; ++i)
-            out[i] = clamp8(C[i] >> scale_shift);
+        for (uint32_t i = 0; i < elems; ++i) out[i] = clamp8(C[i] >> scale_shift);
         break;
     }
     default:
@@ -336,13 +311,8 @@ void PEArray::compute_gemm(MemoryController& mem,
 
 // ─── EXEC_ALU ─────────────────────────────────────────────────────────────────
 
-void PEArray::exec_alu(MemoryController& mem,
-                       uint16_t sram_addr, uint16_t M, uint16_t N,
-                       Decoder::ActivationMode mode,
-                       uint16_t b_sram,
-                       uint32_t params,
-                       Decoder::DType dtype)
-{
+void PEArray::exec_alu(MemoryController& mem, uint16_t sram_addr, uint16_t M, uint16_t N, Decoder::ActivationMode mode,
+                       uint16_t b_sram, uint32_t params, Decoder::DType dtype) {
     const uint32_t elems = static_cast<uint32_t>(M) * N;
 
     // FP32 tiles. Several modes exist only to manage quantisation and have
@@ -358,9 +328,8 @@ void PEArray::exec_alu(MemoryController& mem,
             for (uint32_t i = 0; i < elems; ++i) t[i] = std::max(0.0f, t[i]);
             break;
         case Decoder::ActivationMode::SILU:
-        case Decoder::ActivationMode::LUT:      // no table needed in float
-            for (uint32_t i = 0; i < elems; ++i)
-                t[i] = t[i] / (1.0f + std::exp(-t[i]));
+        case Decoder::ActivationMode::LUT: // no table needed in float
+            for (uint32_t i = 0; i < elems; ++i) t[i] = t[i] / (1.0f + std::exp(-t[i]));
             break;
         case Decoder::ActivationMode::ELEMWISE_MUL: {
             check_sram(b_sram, elems * 4, "exec_alu ELEMWISE_MUL B (fp32)");
@@ -375,25 +344,20 @@ void PEArray::exec_alu(MemoryController& mem,
             break;
         }
         case Decoder::ActivationMode::TRANSPOSE: {
-            if (M != N)
-                throw std::invalid_argument("exec_alu TRANSPOSE needs a square tile");
+            if (M != N) throw std::invalid_argument("exec_alu TRANSPOSE needs a square tile");
             for (uint16_t r = 0; r < M; ++r)
-                for (uint16_t c = r + 1; c < N; ++c)
-                    std::swap(t[r * N + c], t[c * N + r]);
+                for (uint16_t c = r + 1; c < N; ++c) std::swap(t[r * N + c], t[c * N + r]);
             break;
         }
         case Decoder::ActivationMode::CAUSAL_MASK:
             for (uint16_t r = 0; r < M; ++r)
-                for (uint16_t c = r + 1; c < N; ++c)
-                    t[r * N + c] = -std::numeric_limits<float>::infinity();
+                for (uint16_t c = r + 1; c < N; ++c) t[r * N + c] = -std::numeric_limits<float>::infinity();
             break;
         case Decoder::ActivationMode::NONE:
-        case Decoder::ActivationMode::RESCALE:      // identity: one scale only
-        case Decoder::ActivationMode::INT8_QUANT:   // identity: nothing to narrow
+        case Decoder::ActivationMode::RESCALE: // identity: one scale only
+        case Decoder::ActivationMode::INT8_QUANT: // identity: nothing to narrow
             break;
-        default:
-            throw std::invalid_argument(
-                "exec_alu: activation mode not supported for FP32 tiles");
+        default: throw std::invalid_argument("exec_alu: activation mode not supported for FP32 tiles");
         }
         return;
     }
@@ -407,22 +371,19 @@ void PEArray::exec_alu(MemoryController& mem,
         check_sram(sram_addr, elems * 2, "exec_alu tile (int16)");
         int16_t* t16 = reinterpret_cast<int16_t*>(mem.sram_ptr(sram_addr));
         auto clamp16 = [](int64_t v) -> int16_t {
-            return static_cast<int16_t>(std::max<int64_t>(-32768,
-                                        std::min<int64_t>(32767, v)));
+            return static_cast<int16_t>(std::max<int64_t>(-32768, std::min<int64_t>(32767, v)));
         };
         switch (mode) {
         case Decoder::ActivationMode::ELEMWISE_ADD: {
             check_sram(b_sram, elems * 2, "exec_alu ELEMWISE_ADD b (int16)");
             const int16_t* b = reinterpret_cast<const int16_t*>(mem.sram_ptr(b_sram));
-            for (uint32_t i = 0; i < elems; ++i)
-                t16[i] = clamp16(static_cast<int64_t>(t16[i]) + b[i]);
+            for (uint32_t i = 0; i < elems; ++i) t16[i] = clamp16(static_cast<int64_t>(t16[i]) + b[i]);
             break;
         }
         case Decoder::ActivationMode::RESCALE: {
             const int64_t mant  = params & 0xFF;
             const int64_t shift = (params >> 8) & 0xFF;
-            for (uint32_t i = 0; i < elems; ++i)
-                t16[i] = clamp16((static_cast<int64_t>(t16[i]) * mant) >> shift);
+            for (uint32_t i = 0; i < elems; ++i) t16[i] = clamp16((static_cast<int64_t>(t16[i]) * mant) >> shift);
             break;
         }
         case Decoder::ActivationMode::INT8_QUANT: {
@@ -438,16 +399,14 @@ void PEArray::exec_alu(MemoryController& mem,
             // Shifting left by 8 during the widen absorbs a factor of 256 and
             // brings every measured ratio back inside RESCALE's range.
             const uint32_t lsh = params & 0xFF;
-            const int8_t* src = reinterpret_cast<const int8_t*>(mem.sram_ptr(sram_addr));
-            for (uint32_t i = elems; i-- > 0; ) {
+            const int8_t* src  = reinterpret_cast<const int8_t*>(mem.sram_ptr(sram_addr));
+            for (uint32_t i = elems; i-- > 0;) {
                 const int32_t v = static_cast<int32_t>(src[i]) << lsh;
-                t16[i] = static_cast<int16_t>(std::max(-32768, std::min(32767, v)));
+                t16[i]          = static_cast<int16_t>(std::max(-32768, std::min(32767, v)));
             }
             break;
         }
-        default:
-            throw std::invalid_argument(
-                "exec_alu: activation mode not supported for INT16 tiles");
+        default: throw std::invalid_argument("exec_alu: activation mode not supported for INT16 tiles");
         }
         return;
     }
@@ -465,7 +424,7 @@ void PEArray::exec_alu(MemoryController& mem,
     case Decoder::ActivationMode::SILU:
         for (uint32_t i = 0; i < elems; ++i) {
             float x = static_cast<float>(tile[i]);
-            float s = x / (1.0f + std::exp(-x));  // sigmoid(x)*x
+            float s = x / (1.0f + std::exp(-x)); // sigmoid(x)*x
             tile[i] = clamp8(static_cast<int32_t>(std::roundf(s)));
         }
         break;
@@ -473,7 +432,7 @@ void PEArray::exec_alu(MemoryController& mem,
     case Decoder::ActivationMode::SQUARE:
         for (uint32_t i = 0; i < elems; ++i) {
             int32_t sq = static_cast<int32_t>(tile[i]) * static_cast<int32_t>(tile[i]);
-            tile[i] = clamp8(sq);
+            tile[i]    = clamp8(sq);
         }
         break;
 
@@ -492,8 +451,7 @@ void PEArray::exec_alu(MemoryController& mem,
         // compiler rather than computed and masked, and tiles below it are
         // fully visible.
         for (uint16_t r = 0; r < M; ++r)
-            for (uint16_t c = r + 1; c < N; ++c)
-                tile[r * N + c] = MASKED_SENTINEL;
+            for (uint16_t c = r + 1; c < N; ++c) tile[r * N + c] = MASKED_SENTINEL;
         break;
 
     case Decoder::ActivationMode::TRANSPOSE: {
@@ -505,11 +463,9 @@ void PEArray::exec_alu(MemoryController& mem,
         // Needed because COMPUTE_GEMM computes A @ B, but attention scores are
         // Q @ K^T. Neither LOAD_TILE nor STORE_TILE can transpose (both copy
         // contiguous rows), so without this the ISA cannot express Q·K^T at all.
-        if (M != N)
-            throw std::invalid_argument("exec_alu TRANSPOSE: tile must be square");
+        if (M != N) throw std::invalid_argument("exec_alu TRANSPOSE: tile must be square");
         for (uint16_t r = 0; r < M; ++r)
-            for (uint16_t c = r + 1; c < N; ++c)
-                std::swap(tile[r * N + c], tile[c * N + r]);
+            for (uint16_t c = r + 1; c < N; ++c) std::swap(tile[r * N + c], tile[c * N + r]);
         break;
     }
 
@@ -523,8 +479,7 @@ void PEArray::exec_alu(MemoryController& mem,
         check_sram(b_sram, elems, "exec_alu ELEMWISE_ADD B");
         const int8_t* B = reinterpret_cast<const int8_t*>(mem.sram_ptr(b_sram));
         for (uint32_t i = 0; i < elems; ++i)
-            tile[i] = clamp8(static_cast<int32_t>(tile[i]) +
-                             static_cast<int32_t>(B[i]));
+            tile[i] = clamp8(static_cast<int32_t>(tile[i]) + static_cast<int32_t>(B[i]));
         break;
     }
 
@@ -541,7 +496,7 @@ void PEArray::exec_alu(MemoryController& mem,
         const uint32_t emul_sh = (params & 0xFF) ? (params & 0xFF) : 7u;
         for (uint32_t i = 0; i < elems; ++i) {
             int32_t prod = static_cast<int32_t>(tile[i]) * static_cast<int32_t>(B[i]);
-            tile[i] = clamp8(prod >> emul_sh);
+            tile[i]      = clamp8(prod >> emul_sh);
         }
         break;
     }
@@ -552,8 +507,7 @@ void PEArray::exec_alu(MemoryController& mem,
         // applied to the true value rather than to the integer code.
         check_sram(b_sram, 256, "exec_alu LUT table");
         const int8_t* table = reinterpret_cast<const int8_t*>(mem.sram_ptr(b_sram));
-        for (uint32_t i = 0; i < elems; ++i)
-            tile[i] = table[static_cast<int32_t>(tile[i]) + 128];
+        for (uint32_t i = 0; i < elems; ++i) tile[i] = table[static_cast<int32_t>(tile[i]) + 128];
         break;
     }
 
@@ -571,7 +525,7 @@ void PEArray::exec_alu(MemoryController& mem,
         const int32_t shift = static_cast<int32_t>((params >> 8) & 0xFF);
         for (uint32_t i = 0; i < elems; ++i) {
             const int64_t v = static_cast<int64_t>(tile[i]) * mant;
-            tile[i] = clamp8(static_cast<int32_t>(v >> shift));
+            tile[i]         = clamp8(static_cast<int32_t>(v >> shift));
         }
         break;
     }
@@ -596,7 +550,7 @@ void PEArray::exec_alu(MemoryController& mem,
         // mant up to 255 adds 8 more bits, which overflows int32.
         const int32_t* acc = reinterpret_cast<const int32_t*>(mem.sram_ptr(sram_addr));
         check_sram(sram_addr, elems * 4, "exec_alu PERCHAN_QUANT tile");
-        check_sram(b_sram,    static_cast<uint32_t>(N) * 2, "exec_alu PERCHAN_QUANT table");
+        check_sram(b_sram, static_cast<uint32_t>(N) * 2, "exec_alu PERCHAN_QUANT table");
         const uint16_t* corr = reinterpret_cast<const uint16_t*>(mem.sram_ptr(b_sram));
 
         // Read the whole accumulator before writing, since the INT8 result is
@@ -605,16 +559,15 @@ void PEArray::exec_alu(MemoryController& mem,
         std::vector<int8_t> tmp(elems);
         for (uint32_t r = 0; r < M; ++r) {
             for (uint32_t c = 0; c < N; ++c) {
-                const uint16_t e     = corr[c];
-                const int32_t  mant  = static_cast<int32_t>(e & 0xFF);
-                const int32_t  shift = static_cast<int32_t>((e >> 8) & 0xFF);
-                const int64_t  v     = static_cast<int64_t>(acc[r * N + c]) * mant;
-                tmp[r * N + c] = clamp8(static_cast<int32_t>(v >> shift));
+                const uint16_t e    = corr[c];
+                const int32_t mant  = static_cast<int32_t>(e & 0xFF);
+                const int32_t shift = static_cast<int32_t>((e >> 8) & 0xFF);
+                const int64_t v     = static_cast<int64_t>(acc[r * N + c]) * mant;
+                tmp[r * N + c]      = clamp8(static_cast<int32_t>(v >> shift));
             }
         }
         int8_t* out = reinterpret_cast<int8_t*>(mem.sram_ptr(sram_addr));
-        for (uint32_t i = 0; i < elems; ++i)
-            out[i] = tmp[i];
+        for (uint32_t i = 0; i < elems; ++i) out[i] = tmp[i];
         break;
     }
 
@@ -628,30 +581,23 @@ void PEArray::exec_alu(MemoryController& mem,
     }
 
     case Decoder::ActivationMode::INT8_QUANT:
-        for (uint32_t i = 0; i < elems; ++i)
-            tile[i] = clamp8(static_cast<int32_t>(tile[i]) >> 7);
+        for (uint32_t i = 0; i < elems; ++i) tile[i] = clamp8(static_cast<int32_t>(tile[i]) >> 7);
         break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
 // ─── REDUCE ───────────────────────────────────────────────────────────────────
 
-void PEArray::reduce(MemoryController& mem,
-                     uint16_t tile_sram, uint16_t scalar_sram,
-                     uint16_t M, uint16_t N,
-                     bool accumulate,
-                     Decoder::ActivationMode mode,
-                     Decoder::DType dtype)
-{
+void PEArray::reduce(MemoryController& mem, uint16_t tile_sram, uint16_t scalar_sram, uint16_t M, uint16_t N,
+                     bool accumulate, Decoder::ActivationMode mode, Decoder::DType dtype) {
     if (dtype == Decoder::DType::FP32) {
         const uint32_t n = static_cast<uint32_t>(M) * N;
         check_sram(tile_sram, n * 4, "reduce tile (fp32)");
-        check_sram(scalar_sram, 4,   "reduce scalar (fp32)");
+        check_sram(scalar_sram, 4, "reduce scalar (fp32)");
         const float* t = reinterpret_cast<const float*>(mem.sram_ptr(tile_sram));
-        float* out = reinterpret_cast<float*>(mem.sram_ptr(scalar_sram));
+        float* out     = reinterpret_cast<float*>(mem.sram_ptr(scalar_sram));
         if (mode == Decoder::ActivationMode::REDUCE_MAX) {
             float best = t[0];
             for (uint32_t i = 1; i < n; ++i) best = std::max(best, t[i]);
@@ -662,8 +608,7 @@ void PEArray::reduce(MemoryController& mem,
         // float32, and RMSNorm's divisor is exactly that sum.
         double total = 0.0;
         for (uint32_t i = 0; i < n; ++i)
-            total += (mode == Decoder::ActivationMode::REDUCE_SUMSQ)
-                   ? static_cast<double>(t[i]) * t[i] : t[i];
+            total += (mode == Decoder::ActivationMode::REDUCE_SUMSQ) ? static_cast<double>(t[i]) * t[i] : t[i];
         *out = static_cast<float>((accumulate ? *out : 0.0f) + total);
         return;
     }
@@ -673,7 +618,7 @@ void PEArray::reduce(MemoryController& mem,
         // taken over INT16. int64 accumulation: 1024 elements of (2^15)^2 is
         // 2^40, well past int32.
         const uint32_t n = static_cast<uint32_t>(M) * N;
-        check_sram(tile_sram,   n * 2, "reduce tile (int16)");
+        check_sram(tile_sram, n * 2, "reduce tile (int16)");
         // The scalar is INT64 here, not INT32. A 16x16 tile of INT16 values
         // sums squares up to 256 * (2^15)^2 = 2.7e11, and a full row spans
         // several tiles -- INT32 saturates at 2.1e9 and the normalisation
@@ -681,8 +626,8 @@ void PEArray::reduce(MemoryController& mem,
         // uses for exactly this reason.
         check_sram(scalar_sram, 8, "reduce scalar (int64)");
         const int16_t* t = reinterpret_cast<const int16_t*>(mem.sram_ptr(tile_sram));
-        int64_t* out = reinterpret_cast<int64_t*>(mem.sram_ptr(scalar_sram));
-        int64_t total = 0;
+        int64_t* out     = reinterpret_cast<int64_t*>(mem.sram_ptr(scalar_sram));
+        int64_t total    = 0;
         for (uint32_t i = 0; i < n; ++i) {
             const int64_t x = t[i];
             total += (mode == Decoder::ActivationMode::REDUCE_SUMSQ) ? x * x : x;
@@ -691,13 +636,13 @@ void PEArray::reduce(MemoryController& mem,
         return;
     }
 
-    check_sram(tile_sram,   static_cast<uint32_t>(M) * N, "reduce tile");
-    check_sram(scalar_sram, 4,                             "reduce scalar");
+    check_sram(tile_sram, static_cast<uint32_t>(M) * N, "reduce tile");
+    check_sram(scalar_sram, 4, "reduce scalar");
 
     const int8_t* tile = reinterpret_cast<const int8_t*>(mem.sram_ptr(tile_sram));
 
     const uint32_t elems = static_cast<uint32_t>(M) * N;
-    int32_t* scalar = reinterpret_cast<int32_t*>(mem.sram_ptr(scalar_sram));
+    int32_t* scalar      = reinterpret_cast<int32_t*>(mem.sram_ptr(scalar_sram));
 
     if (mode == Decoder::ActivationMode::REDUCE_MAX) {
         // Max instead of sum. Softmax subtracts the row maximum before
@@ -705,8 +650,7 @@ void PEArray::reduce(MemoryController& mem,
         // Accumulate here means "max with what is already there", which is the
         // natural extension for spanning more tiles than one.
         int32_t best = static_cast<int32_t>(tile[0]);
-        for (uint32_t i = 1; i < elems; ++i)
-            best = std::max(best, static_cast<int32_t>(tile[i]));
+        for (uint32_t i = 1; i < elems; ++i) best = std::max(best, static_cast<int32_t>(tile[i]));
         *scalar = accumulate ? std::max(*scalar, best) : best;
         return;
     }
@@ -723,26 +667,20 @@ void PEArray::reduce(MemoryController& mem,
             total += x * x;
         }
     } else {
-        for (uint32_t i = 0; i < elems; ++i)
-            total += static_cast<int32_t>(tile[i]);
+        for (uint32_t i = 0; i < elems; ++i) total += static_cast<int32_t>(tile[i]);
     }
     *scalar = accumulate ? (*scalar + total) : total;
 }
 
 // ─── SCALAR_ALU ───────────────────────────────────────────────────────────────
 
-void PEArray::scalar_alu(MemoryController& mem,
-                         uint16_t scalar_sram, uint16_t tile_sram,
-                         uint16_t M, uint16_t N,
-                         Decoder::ActivationMode mode,
-                         uint32_t scale_num,
-                         Decoder::DType dtype)
-{
+void PEArray::scalar_alu(MemoryController& mem, uint16_t scalar_sram, uint16_t tile_sram, uint16_t M, uint16_t N,
+                         Decoder::ActivationMode mode, uint32_t scale_num, Decoder::DType dtype) {
     if (dtype == Decoder::DType::FP32) {
         const uint32_t n = static_cast<uint32_t>(M) * N;
         check_sram(tile_sram, n * 4, "scalar_alu tile (fp32)");
-        check_sram(scalar_sram, 4,   "scalar_alu scalar (fp32)");
-        float* t = reinterpret_cast<float*>(mem.sram_ptr(tile_sram));
+        check_sram(scalar_sram, 4, "scalar_alu scalar (fp32)");
+        float* t       = reinterpret_cast<float*>(mem.sram_ptr(tile_sram));
         const float sc = *reinterpret_cast<const float*>(mem.sram_ptr(scalar_sram));
         switch (mode) {
         case Decoder::ActivationMode::RMS_SCALE:
@@ -756,9 +694,7 @@ void PEArray::scalar_alu(MemoryController& mem,
             // magnitude, which is exactly what the INT8 path could not do --
             // its normalised output clamped whenever the peak exceeded 1 RMS.
             if (sc > 0.0f) {
-                const float inv = scale_num
-                    ? std::sqrt(static_cast<float>(scale_num) / sc)
-                    : 1.0f / std::sqrt(sc);
+                const float inv = scale_num ? std::sqrt(static_cast<float>(scale_num) / sc) : 1.0f / std::sqrt(sc);
                 for (uint32_t i = 0; i < n; ++i) t[i] *= inv;
             }
             break;
@@ -767,10 +703,8 @@ void PEArray::scalar_alu(MemoryController& mem,
             // temperature to undo -- but attention's own 1/sqrt(head_dim)
             // still has to be applied, and this is where it goes. scale_num
             // carries it as Q8.8; unset means 1.
-            const float T = scale_num ? (static_cast<float>(scale_num) / 256.0f)
-                                      : 1.0f;
-            for (uint32_t i = 0; i < n; ++i)
-                t[i] = std::isfinite(t[i]) ? std::exp((t[i] - sc) / T) : 0.0f;
+            const float T = scale_num ? (static_cast<float>(scale_num) / 256.0f) : 1.0f;
+            for (uint32_t i = 0; i < n; ++i) t[i] = std::isfinite(t[i]) ? std::exp((t[i] - sc) / T) : 0.0f;
             break;
         }
         case Decoder::ActivationMode::SCALAR_DIV:
@@ -780,15 +714,12 @@ void PEArray::scalar_alu(MemoryController& mem,
         case Decoder::ActivationMode::SCALAR_ADD:
             for (uint32_t i = 0; i < n; ++i) t[i] += sc;
             break;
-        default:
-            throw std::invalid_argument(
-                "scalar_alu: mode not supported for FP32 tiles");
+        default: throw std::invalid_argument("scalar_alu: mode not supported for FP32 tiles");
         }
         return;
     }
 
-    if (dtype == Decoder::DType::INT16 &&
-        mode == Decoder::ActivationMode::RMS_SCALE) {
+    if (dtype == Decoder::DType::INT16 && mode == Decoder::ActivationMode::RMS_SCALE) {
         // Reads the INT16 residual, writes the INT8 Q0.7 normalised result --
         // RMSNorm is the boundary where the wide stream narrows again.
         const uint32_t n = static_cast<uint32_t>(M) * N;
@@ -799,11 +730,9 @@ void PEArray::scalar_alu(MemoryController& mem,
         const int64_t scalar = *reinterpret_cast<const int64_t*>(mem.sram_ptr(scalar_sram));
         std::vector<int8_t> tmp(n, 0);
         if (scalar > 0) {
-            const float inv = static_cast<float>(scale_num)
-                            / std::sqrt(static_cast<double>(scalar));
+            const float inv = static_cast<float>(scale_num) / std::sqrt(static_cast<double>(scalar));
             for (uint32_t i = 0; i < n; ++i)
-                tmp[i] = clamp8(static_cast<int32_t>(
-                    std::roundf(static_cast<float>(src[i]) * inv)));
+                tmp[i] = clamp8(static_cast<int32_t>(std::roundf(static_cast<float>(src[i]) * inv)));
         }
         int8_t* dst = reinterpret_cast<int8_t*>(mem.sram_ptr(tile_sram));
         for (uint32_t i = 0; i < n; ++i) dst[i] = tmp[i];
@@ -811,30 +740,27 @@ void PEArray::scalar_alu(MemoryController& mem,
     }
 
     const uint32_t elems = static_cast<uint32_t>(M) * N;
-    check_sram(scalar_sram, 4,     "scalar_alu scalar");
-    check_sram(tile_sram,   elems, "scalar_alu tile");
+    check_sram(scalar_sram, 4, "scalar_alu scalar");
+    check_sram(tile_sram, elems, "scalar_alu tile");
 
-    int32_t  scalar = *reinterpret_cast<const int32_t*>(mem.sram_ptr(scalar_sram));
-    int8_t*  tile   = reinterpret_cast<int8_t*>(mem.sram_ptr(tile_sram));
+    int32_t scalar = *reinterpret_cast<const int32_t*>(mem.sram_ptr(scalar_sram));
+    int8_t* tile   = reinterpret_cast<int8_t*>(mem.sram_ptr(tile_sram));
 
     switch (mode) {
     case Decoder::ActivationMode::SCALAR_ADD:
-        for (uint32_t i = 0; i < elems; ++i)
-            tile[i] = clamp8(static_cast<int32_t>(tile[i]) + scalar);
+        for (uint32_t i = 0; i < elems; ++i) tile[i] = clamp8(static_cast<int32_t>(tile[i]) + scalar);
         break;
 
     case Decoder::ActivationMode::RSQRT: {
         // Compute 1/√scalar (float), then scale each tile element.
         float inv_sqrt = (scalar > 0) ? (1.0f / std::sqrt(static_cast<float>(scalar))) : 0.0f;
         for (uint32_t i = 0; i < elems; ++i)
-            tile[i] = clamp8(static_cast<int32_t>(
-                std::roundf(static_cast<float>(tile[i]) * inv_sqrt)));
+            tile[i] = clamp8(static_cast<int32_t>(std::roundf(static_cast<float>(tile[i]) * inv_sqrt)));
         break;
     }
 
     case Decoder::ActivationMode::ELEMWISE_MUL:
-        for (uint32_t i = 0; i < elems; ++i)
-            tile[i] = clamp8((static_cast<int32_t>(tile[i]) * scalar) >> 7);
+        for (uint32_t i = 0; i < elems; ++i) tile[i] = clamp8((static_cast<int32_t>(tile[i]) * scalar) >> 7);
         break;
 
     case Decoder::ActivationMode::EXP_SUB: {
@@ -851,7 +777,7 @@ void PEArray::scalar_alu(MemoryController& mem,
         // is lossy regardless; this trades tail resolution for peak resolution.
         for (uint32_t i = 0; i < elems; ++i) {
             if (tile[i] == MASKED_SENTINEL) {
-                tile[i] = 0;          // exactly zero probability, no leakage
+                tile[i] = 0; // exactly zero probability, no leakage
                 continue;
             }
             // Temperature from scale_num as Q8.8, falling back to the fixed
@@ -862,11 +788,9 @@ void PEArray::scalar_alu(MemoryController& mem,
             // establishes -- the same unstated-magnitude assumption that made
             // Q0.7 wrong for RMSNorm output and >>7 wrong for the SwiGLU
             // product.
-            const float T = scale_num ? (static_cast<float>(scale_num) / 256.0f)
-                                      : SOFTMAX_TEMPERATURE;
-            const float d = (static_cast<float>(tile[i]) - static_cast<float>(scalar))
-                          / T;
-            tile[i] = clamp8(static_cast<int32_t>(std::roundf(std::exp(d) * 127.0f)));
+            const float T = scale_num ? (static_cast<float>(scale_num) / 256.0f) : SOFTMAX_TEMPERATURE;
+            const float d = (static_cast<float>(tile[i]) - static_cast<float>(scalar)) / T;
+            tile[i]       = clamp8(static_cast<int32_t>(std::roundf(std::exp(d) * 127.0f)));
         }
         break;
     }
@@ -890,11 +814,9 @@ void PEArray::scalar_alu(MemoryController& mem,
         // enough for the constant; the ISA already overloads stride three
         // ways by opcode.
         if (scalar > 0) {
-            const float inv = static_cast<float>(scale_num)
-                            / std::sqrt(static_cast<float>(scalar));
+            const float inv = static_cast<float>(scale_num) / std::sqrt(static_cast<float>(scalar));
             for (uint32_t i = 0; i < elems; ++i)
-                tile[i] = clamp8(static_cast<int32_t>(
-                    std::roundf(static_cast<float>(tile[i]) * inv)));
+                tile[i] = clamp8(static_cast<int32_t>(std::roundf(static_cast<float>(tile[i]) * inv)));
         }
         break;
 
@@ -902,13 +824,11 @@ void PEArray::scalar_alu(MemoryController& mem,
         // tile * 127 / scalar. Normalises the exponentials so the row sums to
         // ~127, i.e. 127 is the INT8 stand-in for probability 1.0.
         for (uint32_t i = 0; i < elems; ++i)
-            tile[i] = (scalar != 0)
-                ? clamp8(static_cast<int32_t>(std::roundf(
-                      static_cast<float>(tile[i]) * 127.0f / static_cast<float>(scalar))))
-                : 0;
+            tile[i] = (scalar != 0) ? clamp8(static_cast<int32_t>(std::roundf(static_cast<float>(tile[i]) * 127.0f /
+                                                                              static_cast<float>(scalar))))
+                                    : 0;
         break;
 
-    default:
-        break;
+    default: break;
     }
 }
