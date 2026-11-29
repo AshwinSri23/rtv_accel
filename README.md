@@ -1,6 +1,6 @@
 # rtv_accel
 
-[![CI](https://github.com/AshwinSri23/smol_NPU/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/AshwinSri23/smol_NPU/actions/workflows/ci.yml)
+[![CI](https://github.com/AshwinSri23/rtv_accel/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/AshwinSri23/rtv_accel/actions/workflows/ci.yml)
 
 A simulated AI chip, together with a compiler that allows a real language model to run on it.
 
